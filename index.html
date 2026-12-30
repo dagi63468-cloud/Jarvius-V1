@@ -124,55 +124,131 @@
   </main>
 
   <script>
-    const chat = document.getElementById('chat');
-    const input = document.getElementById('commandInput');
-    const micButton = document.getElementById('micButton');
-    const micLabel = document.getElementById('micLabel');
+   const API_URL = "https://broken-scene-ef26.dagi63468.workers.dev/chat";
 
-    function reply(message) {
-      chat.innerHTML = '<strong>You:</strong> ' + escapeHtml(message) +
-        '<br><strong>J.A.R.V.I.S.:</strong> I received your command. My AI brain is not connected yet. That will be our next development step.';
-    }
-    function escapeHtml(value) {
-      return value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-    document.getElementById('commandForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const value = input.value.trim();
-      if (!value) return;
-      reply(value);
-      input.value = '';
+const chat = document.getElementById('chat');
+const input = document.getElementById('commandInput');
+const micButton = document.getElementById('micButton');
+const micLabel = document.getElementById('micLabel');
+
+const history = [];
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+function displayMessage(role, message) {
+  const label = role === 'user' ? 'You' : 'J.A.R.V.I.S.';
+  chat.innerHTML += `<br><strong>${label}:</strong> ${escapeHtml(message)}`;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function askJarvis(message) {
+  displayMessage('user', message);
+
+  const loading = document.createElement('div');
+  loading.innerHTML = '<br><strong>J.A.R.V.I.S.:</strong> Thinking...';
+  chat.appendChild(loading);
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: message,
+        history: history.slice(-10)
+      })
     });
 
-    document.querySelectorAll('[data-action]').forEach(button => {
-      button.addEventListener('click', () => {
-        const action = button.dataset.action;
-        if (action === 'Search') window.open('https://www.google.com', '_blank');
-        else if (action === 'YouTube') window.open('https://www.youtube.com', '_blank');
-        else if (action === 'Music') window.open('https://music.youtube.com', '_blank');
-        else reply('Open ' + action);
-      });
-    });
+    const data = await response.json();
+    loading.remove();
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
-      recognition.lang = 'en-US';
-      recognition.interimResults = false;
-      recognition.onstart = () => { micButton.classList.add('listening'); micLabel.textContent = 'LISTENING...'; };
-      recognition.onend = () => { micButton.classList.remove('listening'); micLabel.textContent = 'TAP TO SPEAK'; };
-      recognition.onresult = event => {
-        const spoken = event.results[0][0].transcript;
-        input.value = spoken;
-        reply(spoken);
-      };
-      recognition.onerror = () => { micLabel.textContent = 'TRY AGAIN'; };
-      micButton.addEventListener('click', () => recognition.start());
+    if (!response.ok) {
+      throw new Error(data.error || 'AI connection failed.');
+    }
+
+    history.push(
+      { role: 'user', content: message },
+      { role: 'assistant', content: data.reply }
+    );
+
+    displayMessage('assistant', data.reply);
+
+  } catch (error) {
+    loading.remove();
+    displayMessage('assistant', 'Connection problem: ' + error.message);
+  }
+}
+
+document.getElementById('commandForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const message = input.value.trim();
+  if (!message) return;
+
+  input.value = '';
+  askJarvis(message);
+});
+
+document.querySelectorAll('[data-action]').forEach(button => {
+  button.addEventListener('click', () => {
+    const action = button.dataset.action;
+
+    if (action === 'Search') {
+      window.open('https://www.google.com', '_blank');
+    } else if (action === 'YouTube') {
+      window.open('https://www.youtube.com', '_blank');
+    } else if (action === 'Music') {
+      window.open('https://music.youtube.com', '_blank');
     } else {
-      micButton.addEventListener('click', () => {
-        chat.innerHTML = '<strong>J.A.R.V.I.S.:</strong> Voice recognition is not supported in this browser. You can still type a command.';
-      });
+      askJarvis('Help me with ' + action);
     }
+  });
+});
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    micButton.classList.add('listening');
+    micLabel.textContent = 'LISTENING...';
+  };
+
+  recognition.onend = () => {
+    micButton.classList.remove('listening');
+    micLabel.textContent = 'TAP TO SPEAK';
+  };
+
+  recognition.onresult = event => {
+    askJarvis(event.results[0][0].transcript);
+  };
+
+  recognition.onerror = () => {
+    micLabel.textContent = 'TRY AGAIN';
+  };
+
+  micButton.addEventListener('click', () => recognition.start());
+
+} else {
+  micButton.addEventListener('click', () => {
+    displayMessage(
+      'assistant',
+      'Voice recognition is not supported in this browser. Please type your message.'
+    );
+  });
+}
   </script>
 </body>
 </html>
