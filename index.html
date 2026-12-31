@@ -34,17 +34,14 @@ html,body {
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
 }
 
-button,input {
-  font:inherit;
-}
+button,input { font:inherit; }
 
 .phone-frame {
   position:relative;
   width:100%;
   height:100%;
   overflow:hidden;
-  background:
-    radial-gradient(circle at 50% 45%,#0a1a2b 0%,#03070d 62%,#000 100%);
+  background:radial-gradient(circle at 50% 45%,#0a1a2b 0%,#03070d 62%,#000 100%);
   display:flex;
   flex-direction:column;
 }
@@ -146,9 +143,7 @@ button,input {
   background:linear-gradient(transparent,rgba(0,0,0,.2));
 }
 
-.conversation::-webkit-scrollbar {
-  display:none;
-}
+.conversation::-webkit-scrollbar { display:none; }
 
 .message {
   margin:8px auto;
@@ -158,13 +153,8 @@ button,input {
   overflow-wrap:anywhere;
 }
 
-.message.user {
-  color:rgba(255,255,255,.65);
-}
-
-.message.assistant {
-  color:#fff;
-}
+.message.user { color:rgba(255,255,255,.65); }
+.message.assistant { color:#fff; }
 
 .message strong {
   color:var(--primary);
@@ -214,9 +204,7 @@ button,input {
   cursor:pointer;
 }
 
-.btn:active {
-  transform:scale(.94);
-}
+.btn:active { transform:scale(.94); }
 
 .btn svg {
   width:21px;
@@ -228,9 +216,7 @@ button,input {
   stroke-linejoin:round;
 }
 
-.btn.active {
-  color:var(--primary);
-}
+.btn.active { color:var(--primary); }
 
 .btn-mic {
   width:59px;
@@ -249,9 +235,7 @@ button,input {
   stroke-width:2.2;
 }
 
-.btn-mic.listening {
-  animation:pulse 1.4s infinite;
-}
+.btn-mic.listening { animation:pulse 1.4s infinite; }
 
 @keyframes pulse {
   50% {
@@ -276,16 +260,14 @@ button,input {
   padding:17px;
   border:1px solid var(--border);
   border-radius:20px;
-  background:rgba(5,13,23,.94);
+  background:rgba(5,13,23,.96);
   backdrop-filter:blur(25px);
   display:none;
   grid-template-columns:repeat(3,1fr);
   gap:10px;
 }
 
-.quick-panel.visible {
-  display:grid;
-}
+.quick-panel.visible { display:grid; }
 
 .quick-item {
   padding:15px 5px;
@@ -303,46 +285,6 @@ button,input {
   color:var(--primary);
 }
 
-.composer {
-  position:absolute;
-  z-index:45;
-  bottom:105px;
-  left:20px;
-  right:20px;
-  display:none;
-  align-items:center;
-  gap:8px;
-  padding:7px 9px 7px 16px;
-  background:rgba(10,20,32,.96);
-  border:1px solid var(--primary);
-  border-radius:30px;
-}
-
-.composer.visible {
-  display:flex;
-}
-
-.composer input {
-  flex:1;
-  min-width:0;
-  border:0;
-  outline:0;
-  background:transparent;
-  color:white;
-  font-size:14px;
-  padding:10px 0;
-}
-
-.send {
-  width:39px;
-  height:39px;
-  border:0;
-  border-radius:50%;
-  background:var(--primary);
-  color:#02060c;
-  font-size:19px;
-}
-/* ARTHUR THEME SELECTOR */
 .theme-panel {
   position:absolute;
   z-index:50;
@@ -357,9 +299,7 @@ button,input {
   display:none;
 }
 
-.theme-panel.visible {
-  display:block;
-}
+.theme-panel.visible { display:block; }
 
 .theme-title {
   color:var(--primary);
@@ -382,6 +322,7 @@ button,input {
   padding:12px 2px;
   color:white;
   font-size:10px;
+  cursor:pointer;
 }
 
 .theme-dot {
@@ -396,6 +337,45 @@ button,input {
   border-color:var(--primary);
   background:rgba(255,255,255,.12);
 }
+
+.composer {
+  position:absolute;
+  z-index:45;
+  bottom:105px;
+  left:20px;
+  right:20px;
+  display:none;
+  align-items:center;
+  gap:8px;
+  padding:7px 9px 7px 16px;
+  background:rgba(10,20,32,.96);
+  border:1px solid var(--primary);
+  border-radius:30px;
+}
+
+.composer.visible { display:flex; }
+
+.composer input {
+  flex:1;
+  min-width:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:white;
+  font-size:14px;
+  padding:10px 0;
+}
+
+.send {
+  width:39px;
+  height:39px;
+  border:0;
+  border-radius:50%;
+  background:var(--primary);
+  color:#02060c;
+  font-size:19px;
+}
+
 @media(min-width:520px) {
   .phone-frame {
     width:390px;
@@ -432,44 +412,70 @@ button,input {
   <div class="conversation" id="chat" aria-live="polite"></div>
 
   <div class="quick-panel" id="quickPanel">
-    <button class="quick-item" data-action="Search"><span>⌕</span>Search</button>
-    <button class="quick-item" data-action="Music"><span>♫</span>Music</button>
-    <button class="quick-item" data-action="YouTube"><span>▶</span>YouTube</button>
-    <button class="quick-item" data-action="Reminders"><span>◷</span>Reminders</button>
-    <button class="quick-item" data-action="Files"><span>▤</span>Files</button>
-    <button class="quick-item" data-action="Settings"><span>⚙</span>Settings</button>
+
+    <button class="quick-item" data-action="Search">
+      <span>⌕</span>Search
+    </button>
+
+    <button class="quick-item" data-action="Music">
+      <span>♫</span>Music
+    </button>
+
+    <button class="quick-item" data-action="YouTube">
+      <span>▶</span>YouTube
+    </button>
+
+    <button class="quick-item" data-action="Reminders">
+      <span>◷</span>Reminders
+    </button>
+
+    <button class="quick-item" data-action="Files">
+      <span>▤</span>Files
+    </button>
+
+    <button class="quick-item" data-action="Settings">
+      <span>⚙</span>Settings
+    </button>
+
+    <button class="quick-item" id="openThemes" type="button">
+      <span>🎨</span>Colours
+    </button>
+
   </div>
 
   <div class="theme-panel" id="themePanel">
-  <div class="theme-title">CHOOSE ARTHUR'S COLOUR</div>
+    <div class="theme-title">CHOOSE ARTHUR'S COLOUR</div>
 
-  <div class="theme-options">
-    <button class="theme-choice selected" data-theme="blue">
-      <span class="theme-dot" style="background:#00e5ff"></span>
-      Blue
-    </button>
+    <div class="theme-options">
 
-    <button class="theme-choice" data-theme="gold">
-      <span class="theme-dot" style="background:#d6ad55"></span>
-      Gold
-    </button>
+      <button class="theme-choice" data-theme="blue">
+        <span class="theme-dot" style="background:#00e5ff"></span>
+        Blue
+      </button>
 
-    <button class="theme-choice" data-theme="green">
-      <span class="theme-dot" style="background:#00d68f"></span>
-      Green
-    </button>
+      <button class="theme-choice" data-theme="gold">
+        <span class="theme-dot" style="background:#d6ad55"></span>
+        Gold
+      </button>
 
-    <button class="theme-choice" data-theme="red">
-      <span class="theme-dot" style="background:#ff405c"></span>
-      Red
-    </button>
+      <button class="theme-choice" data-theme="green">
+        <span class="theme-dot" style="background:#00d68f"></span>
+        Green
+      </button>
 
-    <button class="theme-choice" data-theme="purple">
-      <span class="theme-dot" style="background:#a66bff"></span>
-      Purple
-    </button>
+      <button class="theme-choice" data-theme="red">
+        <span class="theme-dot" style="background:#ff405c"></span>
+        Red
+      </button>
+
+      <button class="theme-choice" data-theme="purple">
+        <span class="theme-dot" style="background:#a66bff"></span>
+        Purple
+      </button>
+
+    </div>
   </div>
-</div>
+
   <form class="composer" id="commandForm">
     <input id="commandInput" placeholder="Message Arthur..." autocomplete="off">
     <button class="send" type="submit">➤</button>
@@ -508,7 +514,8 @@ button,input {
 </div>
 
 <script>
-/* EXISTING BACKEND CONNECTION */
+
+/* BACKEND CONNECTION — UNCHANGED */
 const API_URL="https://broken-scene-ef26.dagi63468.workers.dev/chat";
 const TTS_URL=API_URL.replace(/\/chat$/,"/tts");
 
@@ -520,9 +527,10 @@ const stateLabel=document.getElementById("stateLabel");
 const orbCaption=document.getElementById("orbCaption");
 const glowEl=document.getElementById("ambientGlow");
 const quickPanel=document.getElementById("quickPanel");
+const themePanel=document.getElementById("themePanel");
 const composer=document.getElementById("commandForm");
 
-/* KEEP EXISTING SESSION ID */
+/* SESSION ID — UNCHANGED */
 let sessionId;
 
 try {
@@ -540,16 +548,6 @@ try {
 }
 
 const history=[];
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g,c=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[c]));
-}
 
 /* CONVERSATION */
 function displayMessage(role,message) {
@@ -579,6 +577,7 @@ function updateClock() {
   document.getElementById("clock").textContent=
     now.getHours()+":"+String(now.getMinutes()).padStart(2,"0");
 }
+
 updateClock();
 setInterval(updateClock,15000);
 
@@ -594,23 +593,142 @@ let talking=false;
 
 function setState(state) {
   stateLabel.textContent=state.toUpperCase();
+
   orbCaption.textContent={
     standby:"YOUR ASSISTANT IS READY",
     listening:"I'M LISTENING",
     thinking:"PROCESSING YOUR REQUEST",
     speaking:"ARTHUR IS SPEAKING"
   }[state]||"READY";
+
   window.arthurState=state;
 }
 
 function setMic() {
   micButton.classList.toggle("listening",listening);
+
   if(busy) setState("thinking");
   else if(listening) setState("listening");
   else setState("standby");
 }
 
-/* CLOUD VOICE — ZEUS PERMANENTLY */
+/* THEME SYSTEM */
+const themes={
+  blue:{
+    primary:"#00e5ff",
+    secondary:"#0066ff",
+    glow:"rgba(0,229,255,.35)"
+  },
+  gold:{
+    primary:"#d6ad55",
+    secondary:"#80551c",
+    glow:"rgba(214,173,85,.35)"
+  },
+  green:{
+    primary:"#00d68f",
+    secondary:"#00804f",
+    glow:"rgba(0,214,143,.35)"
+  },
+  red:{
+    primary:"#ff405c",
+    secondary:"#a00030",
+    glow:"rgba(255,64,92,.35)"
+  },
+  purple:{
+    primary:"#a66bff",
+    secondary:"#5720b5",
+    glow:"rgba(166,107,255,.35)"
+  }
+};
+
+let orbThemeMaterials=[];
+
+function applyTheme(name) {
+  const theme=themes[name]||themes.blue;
+  const root=document.documentElement;
+
+  root.style.setProperty("--primary",theme.primary);
+  root.style.setProperty("--secondary",theme.secondary);
+  root.style.setProperty("--glow",theme.glow);
+
+  orbThemeMaterials.forEach(item=>{
+    item.material.color.set(
+      item.secondary?theme.secondary:theme.primary
+    );
+  });
+
+  document.querySelectorAll(".theme-choice").forEach(button=>{
+    button.classList.toggle(
+      "selected",
+      button.dataset.theme===name
+    );
+  });
+
+  try {
+    localStorage.setItem("arthur_theme",name);
+  } catch(error) {
+    console.warn("Theme could not be saved.");
+  }
+}
+
+function registerOrbMaterial(material,secondary=false) {
+  orbThemeMaterials.push({material,secondary});
+}
+
+document.querySelectorAll(".theme-choice").forEach(button=>{
+  button.addEventListener("click",()=>{
+    applyTheme(button.dataset.theme);
+    themePanel.classList.remove("visible");
+    quickPanel.classList.remove("visible");
+  });
+});
+
+/* RESTORE SAVED THEME */
+let savedTheme="blue";
+
+try {
+  savedTheme=localStorage.getItem("arthur_theme")||"blue";
+} catch(error) {}
+
+applyTheme(savedTheme);
+
+/* TOOLS PANEL */
+document.getElementById("quickButton").addEventListener("click",()=>{
+  quickPanel.classList.toggle("visible");
+  themePanel.classList.remove("visible");
+  composer.classList.remove("visible");
+});
+
+/* OPEN COLOUR SELECTOR */
+document.getElementById("openThemes").addEventListener("click",()=>{
+  quickPanel.classList.remove("visible");
+  themePanel.classList.toggle("visible");
+});
+
+/* TEXT INPUT */
+document.getElementById("talkButton").addEventListener("click",()=>{
+  composer.classList.toggle("visible");
+  quickPanel.classList.remove("visible");
+  themePanel.classList.remove("visible");
+
+  if(composer.classList.contains("visible"))input.focus();
+});
+
+composer.addEventListener("submit",event=>{
+  event.preventDefault();
+  unlockSpeech();
+
+  const message=input.value.trim();
+
+  if(!message||busy)return;
+
+  input.value="";
+  composer.classList.remove("visible");
+
+  askJarvis(message);
+});
+
+/* CLOUD VOICE — ZEUS */
 const player=new Audio();
 player.volume=1;
 
@@ -629,6 +747,7 @@ function pickVoice() {
   if(!synth)return;
 
   const voices=synth.getVoices();
+
   voice=voices.find(v=>/^en[-_]US/i.test(v.lang)&&/Samantha/i.test(v.name))
     ||voices.find(v=>/^en[-_]US/i.test(v.lang)&&v.default)
     ||voices.find(v=>/^en[-_]US/i.test(v.lang))
@@ -669,12 +788,16 @@ function cleanForSpeech(text) {
 function stopSpeaking() {
   talking=false;
   speechRun++;
+
   clearTimeout(speechTimer);
+
   player.onended=null;
   player.onerror=null;
   player.pause();
 
-  if(synth&&(synth.speaking||synth.pending))synth.cancel();
+  if(synth&&(synth.speaking||synth.pending)) {
+    synth.cancel();
+  }
 }
 
 async function speak(text,done) {
@@ -686,6 +809,7 @@ async function speak(text,done) {
   }
 
   stopSpeaking();
+
   const run=speechRun;
   talking=true;
   setState("speaking");
@@ -728,9 +852,11 @@ async function speak(text,done) {
 
     const finish=()=>{
       if(ended||run!==speechRun)return;
+
       ended=true;
       talking=false;
       clearTimeout(speechTimer);
+
       if(done)done();
     };
 
@@ -761,8 +887,11 @@ function speakLocal(text,done) {
   pickVoice();
 
   const utterance=new SpeechSynthesisUtterance(text);
+
   utterance.lang="en-US";
+
   if(voice)utterance.voice=voice;
+
   utterance.rate=.95;
   utterance.pitch=.85;
   utterance.volume=1;
@@ -771,12 +900,14 @@ function speakLocal(text,done) {
 
   utterance.onend=()=>{
     if(run!==speechRun)return;
+
     talking=false;
     if(done)done();
   };
 
   utterance.onerror=()=>{
     if(run!==speechRun)return;
+
     talking=false;
     if(done)done();
   };
@@ -784,134 +915,10 @@ function speakLocal(text,done) {
   synth.speak(utterance);
 }
 
-/* AI CONNECTION — PRESERVED */
-function finishTurn() {
-  busy=false;
+/* MICROPHONE CONTROL */
+const SpeechRecognition=
+  window.SpeechRecognition||window.webkitSpeechRecognition;
 
-  if(standby)scheduleListen(600);
-  else setMic();
-}
-
-async function askJarvis(message) {
-  if(busy)return;
-
-  busy=true;
-  stopSpeaking();
-  stopListening();
-  setState("thinking");
-
-  displayMessage("user",message);
-
-  const loading=document.createElement("div");
-  loading.className="message assistant";
-  loading.innerHTML="<strong>ARTHUR</strong><span>Thinking...</span>";
-  chat.appendChild(loading);
-
-  try {
-    const response=await fetch(API_URL,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        message:message,
-        history:history.slice(-10),
-        sessionId:sessionId
-      })
-    });
-
-    const data=await response.json();
-    loading.remove();
-
-    if(!response.ok)throw new Error(data.error||"AI connection failed.");
-    if(!data.reply)throw new Error("Empty AI response.");
-
-    history.push(
-      {role:"user",content:message},
-      {role:"assistant",content:data.reply}
-    );
-
-    displayMessage("assistant",data.reply);
-    speak(data.reply,finishTurn);
-
-  } catch(error) {
-    loading.remove();
-    displayMessage("assistant","Connection problem. Please try again.");
-    finishTurn();
-  }
-}
-
-/* TEXT INPUT */
-document.getElementById("talkButton").addEventListener("click",()=>{
-  composer.classList.toggle("visible");
-  quickPanel.classList.remove("visible");
-  if(composer.classList.contains("visible"))input.focus();
-});
-
-composer.addEventListener("submit",event=>{
-  event.preventDefault();
-  unlockSpeech();
-
-  const message=input.value.trim();
-  if(!message||busy)return;
-
-  input.value="";
-  composer.classList.remove("visible");
-  askJarvis(message);
-});
-
-/* QUICK ACTIONS */
-document.getElementById("quickButton").addEventListener("click",()=>{
-  quickPanel.classList.toggle("visible");
-  composer.classList.remove("visible");
-});
-/* ARTHUR COLOUR THEMES */
-const themes = {
-  blue:   ["#00e5ff","#0066ff","rgba(0,229,255,.35)"],
-  gold:   ["#d6ad55","#80551c","rgba(214,173,85,.35)"],
-  green:  ["#00d68f","#00804f","rgba(0,214,143,.35)"],
-  red:    ["#ff405c","#a00030","rgba(255,64,92,.35)"],
-  purple: ["#a66bff","#5720b5","rgba(166,107,255,.35)"]
-};
-
-function applyTheme(name) {
-  const theme = themes[name];
-  if (!theme) return;
-
-  const root = document.documentElement;
-  root.style.setProperty("--primary",theme[0]);
-  root.style.setProperty("--secondary",theme[1]);
-  root.style.setProperty("--glow",theme[2]);
-
-  localStorage.setItem("arthur_theme",name);
-
-  document.querySelectorAll(".theme-choice").forEach(button => {
-    button.classList.toggle("selected",button.dataset.theme===name);
-  });
-}
-
-document.querySelectorAll(".theme-choice").forEach(button => {
-  button.addEventListener("click",() => {
-    applyTheme(button.dataset.theme);
-  });
-});
-
-applyTheme(localStorage.getItem("arthur_theme") || "blue");
-document.querySelectorAll("[data-action]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    unlockSpeech();
-    const action=button.dataset.action;
-    quickPanel.classList.remove("visible");
-
-    if(action==="Search")window.open("https://www.google.com","_blank");
-    else if(action==="YouTube")window.open("https://www.youtube.com","_blank");
-    else if(action==="Music")window.open("https://music.youtube.com","_blank");
-    else askJarvis("Help me with "+action);
-  });
-});
-
-/* MICROPHONE */
-const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-
-/* Support both old and new wake words */
 const WAKE=/\b(?:wake up|hey|okay|ok)[,.!]?\s+(?:arthur|jarvis|jarvas|travis)\b[,.!?]*/i;
 
 function stopListening() {
@@ -928,6 +935,7 @@ function stopListening() {
 function turnOff(label) {
   standby=false;
   awake=false;
+
   stopListening();
   setMic();
 
@@ -943,19 +951,23 @@ function listen() {
   if(!standby||busy||listening||!SpeechRecognition)return;
 
   const current=new SpeechRecognition();
+
   recognition=current;
   current.lang="en-US";
   current.interimResults=false;
 
   current.onresult=event=>{
     if(current!==recognition)return;
+
     quietRounds=0;
     heard(event.results[0][0].transcript);
   };
 
   current.onerror=event=>{
     if(current!==recognition)return;
+
     if(event.error==="no-speech"||event.error==="aborted")return;
+
     turnOff("MICROPHONE ERROR");
   };
 
@@ -967,8 +979,11 @@ function listen() {
 
     if(!standby||busy)return;
 
-    if(++quietRounds>20)turnOff("TAP TO SPEAK");
-    else scheduleListen(400);
+    if(++quietRounds>20) {
+      turnOff("TAP TO SPEAK");
+    } else {
+      scheduleListen(400);
+    }
   };
 
   try {
@@ -980,11 +995,102 @@ function listen() {
   }
 }
 
+/* AI CONNECTION — PRESERVED */
+function finishTurn() {
+  busy=false;
+
+  if(standby)scheduleListen(600);
+  else setMic();
+}
+
+async function askJarvis(message) {
+  if(busy)return;
+
+  busy=true;
+
+  stopSpeaking();
+  stopListening();
+
+  setState("thinking");
+
+  displayMessage("user",message);
+
+  const loading=document.createElement("div");
+  loading.className="message assistant";
+
+  loading.innerHTML="<strong>ARTHUR</strong><span>Thinking...</span>";
+
+  chat.appendChild(loading);
+
+  try {
+    const response=await fetch(API_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        message:message,
+        history:history.slice(-10),
+        sessionId:sessionId
+      })
+    });
+
+    const data=await response.json();
+
+    loading.remove();
+
+    if(!response.ok) {
+      throw new Error(data.error||"AI connection failed.");
+    }
+
+    if(!data.reply) {
+      throw new Error("Empty AI response.");
+    }
+
+    history.push(
+      {role:"user",content:message},
+      {role:"assistant",content:data.reply}
+    );
+
+    displayMessage("assistant",data.reply);
+
+    speak(data.reply,finishTurn);
+
+  } catch(error) {
+    loading.remove();
+
+    displayMessage("assistant","Connection problem. Please try again.");
+
+    finishTurn();
+  }
+}
+
+/* QUICK ACTIONS */
+document.querySelectorAll("[data-action]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    unlockSpeech();
+
+    const action=button.dataset.action;
+
+    quickPanel.classList.remove("visible");
+
+    if(action==="Search") {
+      window.open("https://www.google.com","_blank");
+    } else if(action==="YouTube") {
+      window.open("https://www.youtube.com","_blank");
+    } else if(action==="Music") {
+      window.open("https://music.youtube.com","_blank");
+    } else {
+      askJarvis("Help me with "+action);
+    }
+  });
+});
+
+/* VOICE COMMANDS */
 function heard(text) {
   const match=text.match(WAKE);
 
   if(match) {
     const rest=text.slice(match.index+match[0].length).trim();
+
     awake=false;
 
     if(rest) {
@@ -994,7 +1100,9 @@ function heard(text) {
 
     busy=true;
     stopListening();
+
     displayMessage("assistant","At your service.");
+
     speak("At your service.",()=>{
       awake=true;
       finishTurn();
@@ -1003,11 +1111,13 @@ function heard(text) {
   } else if(awake) {
     awake=false;
     askJarvis(text);
+
   } else if(/\b(show|open)\b.*\b(quick actions|tools)\b/i.test(text)) {
     quickPanel.classList.add("visible");
   }
 }
 
+/* MIC BUTTON */
 micButton.addEventListener("click",()=>{
   unlockSpeech();
 
@@ -1033,10 +1143,11 @@ micButton.addEventListener("click",()=>{
   standby=true;
   awake=true;
   quietRounds=0;
+
   listen();
 });
 
-/* HIDE PANELS WHEN APP GOES INTO BACKGROUND */
+/* BACKGROUND CONTROL */
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden)return;
 
@@ -1048,15 +1159,16 @@ document.addEventListener("visibilitychange",()=>{
   turnOff();
 });
 
-/* THREE.JS CENTRAL ORB */
+/* THREE.JS ORB */
 const container=document.getElementById("canvas-container");
 
-let renderer,scene,camera,orbGroup;
+let renderer,scene,camera;
 let smoothLevel=0;
 let orbReady=false;
 
 try {
   if(window.THREE) {
+
     scene=new THREE.Scene();
 
     camera=new THREE.PerspectiveCamera(
@@ -1075,10 +1187,16 @@ try {
     });
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
-    renderer.setSize(container.clientWidth,container.clientHeight);
+
+    renderer.setSize(
+      container.clientWidth,
+      container.clientHeight
+    );
+
     container.appendChild(renderer.domElement);
 
-    orbGroup=new THREE.Group();
+    const orbGroup=new THREE.Group();
+
     orbGroup.position.y=.15;
     scene.add(orbGroup);
 
@@ -1092,6 +1210,8 @@ try {
       opacity:.8
     });
 
+    registerOrbMaterial(coreMat);
+
     const coreMesh=new THREE.Mesh(coreGeo,coreMat);
     orbGroup.add(coreMesh);
 
@@ -1101,6 +1221,8 @@ try {
       opacity:.4
     });
 
+    registerOrbMaterial(heartMat);
+
     const heartMesh=new THREE.Mesh(
       new THREE.SphereGeometry(.32,24,24),
       heartMat
@@ -1108,25 +1230,32 @@ try {
 
     orbGroup.add(heartMesh);
 
-    function createRing(radius,tube,color,opacity,rx,ry) {
+    function createRing(radius,tube,secondary,opacity,rx,ry) {
+
+      const material=new THREE.MeshBasicMaterial({
+        color:secondary?0x0066ff:0x00e5ff,
+        transparent:true,
+        opacity
+      });
+
+      registerOrbMaterial(material,secondary);
+
       const mesh=new THREE.Mesh(
         new THREE.TorusGeometry(radius,tube,10,72),
-        new THREE.MeshBasicMaterial({
-          color,
-          transparent:true,
-          opacity
-        })
+        material
       );
 
       mesh.rotation.x=rx;
       mesh.rotation.y=ry;
+
       orbGroup.add(mesh);
+
       return mesh;
     }
 
-    const ring1=createRing(.98,.014,0x00e5ff,.85,1.1,.2);
-    const ring2=createRing(1.22,.011,0x0066ff,.7,.4,1);
-    const ring3=createRing(1.44,.008,0x00e5ff,.45,-.7,.5);
+    const ring1=createRing(.98,.014,false,.85,1.1,.2);
+    const ring2=createRing(1.22,.011,true,.7,.4,1);
+    const ring3=createRing(1.44,.008,false,.45,-.7,.5);
 
     const tickGroup=new THREE.Group();
     const ticks=[];
@@ -1137,7 +1266,10 @@ try {
       opacity:.55
     });
 
+    registerOrbMaterial(tickMat);
+
     for(let i=0;i<40;i++) {
+
       const angle=i/40*Math.PI*2;
 
       const mesh=new THREE.Mesh(
@@ -1152,6 +1284,7 @@ try {
       );
 
       mesh.rotation.z=angle+Math.PI/2;
+
       tickGroup.add(mesh);
       ticks.push(mesh);
     }
@@ -1162,6 +1295,7 @@ try {
     const positions=new Float32Array(particleCount*3);
 
     for(let i=0;i<particleCount;i++) {
+
       const r=1.15+Math.random()*.9;
       const theta=Math.random()*Math.PI*2;
       const phi=Math.acos(2*Math.random()-1);
@@ -1172,19 +1306,24 @@ try {
     }
 
     const particleGeo=new THREE.BufferGeometry();
+
     particleGeo.setAttribute(
       "position",
       new THREE.BufferAttribute(positions,3)
     );
 
+    const particleMat=new THREE.PointsMaterial({
+      color:0x00e5ff,
+      size:.032,
+      transparent:true,
+      opacity:.7
+    });
+
+    registerOrbMaterial(particleMat);
+
     const particles=new THREE.Points(
       particleGeo,
-      new THREE.PointsMaterial({
-        color:0x00e5ff,
-        size:.032,
-        transparent:true,
-        opacity:.7
-      })
+      particleMat
     );
 
     orbGroup.add(particles);
@@ -1194,6 +1333,7 @@ try {
     const clock=new THREE.Clock();
 
     function animate() {
+
       requestAnimationFrame(animate);
 
       const t=clock.getElapsedTime();
@@ -1207,17 +1347,20 @@ try {
       };
 
       const target=levels[state]||.07;
+
       smoothLevel+=(target-smoothLevel)*.08;
 
       const pos=coreGeo.attributes.position;
       const arr=pos.array;
 
       for(let i=0;i<arr.length;i+=3) {
+
         const ox=corePositions[i];
         const oy=corePositions[i+1];
         const oz=corePositions[i+2];
 
         const wave=Math.sin(ox*4+t*5)*Math.cos(oy*4+t*4);
+
         const scale=1+smoothLevel*(.25+wave*.15);
 
         arr[i]=ox*scale;
@@ -1241,7 +1384,9 @@ try {
       tickGroup.rotation.z-=.003+smoothLevel*.008;
 
       ticks.forEach((tick,i)=>{
-        tick.scale.y=1+smoothLevel*(.5+Math.abs(Math.sin(t*5+i*.45))*1.5);
+        tick.scale.y=1+smoothLevel*(
+          .5+Math.abs(Math.sin(t*5+i*.45))*1.5
+        );
       });
 
       particles.rotation.y+=.002+smoothLevel*.008;
@@ -1254,6 +1399,7 @@ try {
 
     animate();
   }
+
 } catch(error) {
   console.warn("3D orb unavailable:",error);
 }
@@ -1267,10 +1413,13 @@ window.addEventListener("resize",()=>{
 
   camera.aspect=w/h;
   camera.updateProjectionMatrix();
+
   renderer.setSize(w,h);
 });
 
+/* INITIAL STATE */
 setState("standby");
+
 </script>
 
 </body>
