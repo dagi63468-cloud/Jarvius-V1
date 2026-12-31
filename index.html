@@ -133,6 +133,8 @@ const micLabel = document.getElementById('micLabel');
 
 const history = [];
 
+  const sessionId = localStorage.getItem('jarvis_session') || crypto.randomUUID();
+localStorage.setItem('jarvis_session', sessionId);
 function escapeHtml(value) {
   return value.replace(/[&<>"']/g, c => ({
     '&': '&amp;',
@@ -161,9 +163,10 @@ async function askJarvis(message) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        message: message,
-        history: history.slice(-10)
-      })
+  message: message,
+  history: history.slice(-10),
+  sessionId: sessionId
+})
     });
 
     const data = await response.json();
