@@ -800,7 +800,9 @@ function stopSpeaking() {
   }
 }
 
+/* FIXED VOICE SYSTEM — ZEUS FIRST, BROWSER VOICE ONLY AS BACKUP */
 async function speak(text,done) {
+
   const clean=cleanForSpeech(text);
 
   if(!clean) {
@@ -811,17 +813,50 @@ async function speak(text,done) {
   stopSpeaking();
 
   const run=speechRun;
+
   talking=true;
   setState("speaking");
 
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),15000);
 
-  const fallback=()=>{
-    if(run===speechRun)speakLocal(clean,done);
-  };
+  let finished=false;
+  let fallbackStarted=false;
+
+  function finish() {
+
+    if(finished||run!==speechRun)return;
+
+    finished=true;
+    talking=false;
+
+    clearTimeout(speechTimer);
+
+    player.onended=null;
+    player.onerror=null;
+
+    if(done)done();
+  }
+
+  function fallback() {
+
+    if(finished||fallbackStarted||run!==speechRun)return;
+
+    fallbackStarted=true;
+    finished=true;
+
+    clearTimeout(speechTimer);
+
+    player.onended=null;
+    player.onerror=null;
+
+    player.pause();
+
+    speakLocal(clean,done);
+  }
 
   try {
+
     const response=await fetch(TTS_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json"},
@@ -840,41 +875,34 @@ async function speak(text,done) {
 
     const blob=await response.blob();
 
-    if(run!==speechRun)return;
+    if(run!==speechRun||finished)return;
 
     if(playerUrl)URL.revokeObjectURL(playerUrl);
 
     playerUrl=URL.createObjectURL(blob);
+
     player.src=playerUrl;
     player.volume=1;
-
-    let ended=false;
-
-    const finish=()=>{
-      if(ended||run!==speechRun)return;
-
-      ended=true;
-      talking=false;
-      clearTimeout(speechTimer);
-
-      if(done)done();
-    };
 
     player.onended=finish;
     player.onerror=fallback;
 
     await player.play();
 
-    speechTimer=setTimeout(finish,8000+clean.length*120);
-
   } catch(error) {
+
     fallback();
+
   } finally {
+
     clearTimeout(timeout);
+
   }
 }
 
+/* BACKUP BROWSER VOICE */
 function speakLocal(text,done) {
+
   if(!synth) {
     talking=false;
     if(done)done();
@@ -884,6 +912,7 @@ function speakLocal(text,done) {
   stopSpeaking();
 
   const run=speechRun;
+
   pickVoice();
 
   const utterance=new SpeechSynthesisUtterance(text);
@@ -902,6 +931,7 @@ function speakLocal(text,done) {
     if(run!==speechRun)return;
 
     talking=false;
+
     if(done)done();
   };
 
@@ -909,6 +939,7 @@ function speakLocal(text,done) {
     if(run!==speechRun)return;
 
     talking=false;
+
     if(done)done();
   };
 
@@ -948,6 +979,7 @@ function scheduleListen(delay) {
 }
 
 function listen() {
+
   if(!standby||busy||listening||!SpeechRecognition)return;
 
   const current=new SpeechRecognition();
@@ -957,6 +989,7 @@ function listen() {
   current.interimResults=false;
 
   current.onresult=event=>{
+
     if(current!==recognition)return;
 
     quietRounds=0;
@@ -964,6 +997,7 @@ function listen() {
   };
 
   current.onerror=event=>{
+
     if(current!==recognition)return;
 
     if(event.error==="no-speech"||event.error==="aborted")return;
@@ -972,6 +1006,7 @@ function listen() {
   };
 
   current.onend=()=>{
+
     if(current!==recognition)return;
 
     listening=false;
@@ -987,16 +1022,21 @@ function listen() {
   };
 
   try {
+
     current.start();
     listening=true;
     setMic();
+
   } catch(error) {
+
     turnOff("TAP AGAIN");
+
   }
 }
 
 /* AI CONNECTION — PRESERVED */
 function finishTurn() {
+
   busy=false;
 
   if(standby)scheduleListen(600);
@@ -1004,6 +1044,7 @@ function finishTurn() {
 }
 
 async function askJarvis(message) {
+
   if(busy)return;
 
   busy=true;
@@ -1023,6 +1064,7 @@ async function askJarvis(message) {
   chat.appendChild(loading);
 
   try {
+
     const response=await fetch(API_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json"},
@@ -1055,17 +1097,21 @@ async function askJarvis(message) {
     speak(data.reply,finishTurn);
 
   } catch(error) {
+
     loading.remove();
 
     displayMessage("assistant","Connection problem. Please try again.");
 
     finishTurn();
+
   }
 }
 
 /* QUICK ACTIONS */
 document.querySelectorAll("[data-action]").forEach(button=>{
+
   button.addEventListener("click",()=>{
+
     unlockSpeech();
 
     const action=button.dataset.action;
@@ -1081,14 +1127,18 @@ document.querySelectorAll("[data-action]").forEach(button=>{
     } else {
       askJarvis("Help me with "+action);
     }
+
   });
+
 });
 
 /* VOICE COMMANDS */
 function heard(text) {
+
   const match=text.match(WAKE);
 
   if(match) {
+
     const rest=text.slice(match.index+match[0].length).trim();
 
     awake=false;
@@ -1109,33 +1159,43 @@ function heard(text) {
     });
 
   } else if(awake) {
+
     awake=false;
     askJarvis(text);
 
   } else if(/\b(show|open)\b.*\b(quick actions|tools)\b/i.test(text)) {
+
     quickPanel.classList.add("visible");
+
   }
 }
 
 /* MIC BUTTON */
 micButton.addEventListener("click",()=>{
+
   unlockSpeech();
 
   if(!SpeechRecognition) {
+
     displayMessage("assistant","Voice recognition is not supported here. Please type your message.");
     return;
+
   }
 
   if(talking) {
+
     stopSpeaking();
     busy=false;
     turnOff();
     return;
+
   }
 
   if(standby) {
+
     turnOff();
     return;
+
   }
 
   if(busy)return;
@@ -1145,10 +1205,12 @@ micButton.addEventListener("click",()=>{
   quietRounds=0;
 
   listen();
+
 });
 
 /* BACKGROUND CONTROL */
 document.addEventListener("visibilitychange",()=>{
+
   if(!document.hidden)return;
 
   if(talking) {
@@ -1157,6 +1219,7 @@ document.addEventListener("visibilitychange",()=>{
   }
 
   turnOff();
+
 });
 
 /* THREE.JS ORB */
@@ -1167,6 +1230,7 @@ let smoothLevel=0;
 let orbReady=false;
 
 try {
+
   if(window.THREE) {
 
     scene=new THREE.Scene();
@@ -1303,6 +1367,7 @@ try {
       positions[i*3]=r*Math.sin(phi)*Math.cos(theta);
       positions[i*3+1]=r*Math.sin(phi)*Math.sin(theta);
       positions[i*3+2]=r*Math.cos(phi);
+
     }
 
     const particleGeo=new THREE.BufferGeometry();
@@ -1366,6 +1431,7 @@ try {
         arr[i]=ox*scale;
         arr[i+1]=oy*scale;
         arr[i+2]=oz*scale;
+
       }
 
       pos.needsUpdate=true;
@@ -1384,9 +1450,11 @@ try {
       tickGroup.rotation.z-=.003+smoothLevel*.008;
 
       ticks.forEach((tick,i)=>{
+
         tick.scale.y=1+smoothLevel*(
           .5+Math.abs(Math.sin(t*5+i*.45))*1.5
         );
+
       });
 
       particles.rotation.y+=.002+smoothLevel*.008;
@@ -1395,17 +1463,22 @@ try {
       glowEl.style.opacity=String(.35+smoothLevel*.45);
 
       renderer.render(scene,camera);
+
     }
 
     animate();
+
   }
 
 } catch(error) {
+
   console.warn("3D orb unavailable:",error);
+
 }
 
 /* RESIZE */
 window.addEventListener("resize",()=>{
+
   if(!orbReady)return;
 
   const w=container.clientWidth;
@@ -1415,6 +1488,7 @@ window.addEventListener("resize",()=>{
   camera.updateProjectionMatrix();
 
   renderer.setSize(w,h);
+
 });
 
 /* INITIAL STATE */
