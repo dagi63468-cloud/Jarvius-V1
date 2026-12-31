@@ -168,15 +168,6 @@ function speak(text) {
 }
 
 async function askJarvis(message) {
-  
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = 'en-US';
-  speech.rate = 0.95;
-  speech.pitch = 0.85;
-  speech.volume = 1;
-
-  window.speechSynthesis.speak(speech);
-}
   displayMessage('user', message);
 
   const loading = document.createElement('div');
