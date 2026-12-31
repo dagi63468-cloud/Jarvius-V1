@@ -199,7 +199,7 @@ async function askJarvis(message) {
 
     displayMessage('assistant', data.reply);
 
-setTimeout(() => {
+speak(data.reply);
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(data.reply);
   utterance.lang = 'en-US';
