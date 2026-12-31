@@ -207,7 +207,15 @@ async function askJarvis(message) {
     );
 
     displayMessage('assistant', data.reply);
-    speak(data.reply);
+
+setTimeout(() => {
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(data.reply);
+  utterance.lang = 'en-US';
+  utterance.rate = 0.95;
+  utterance.pitch = 0.85;
+  window.speechSynthesis.speak(utterance);
+}, 300);
   } catch (error) {
     loading.remove();
     displayMessage('assistant', 'Connection problem: ' + error.message);
