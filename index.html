@@ -440,6 +440,36 @@ button,input {
     <button class="quick-item" data-action="Settings"><span>⚙</span>Settings</button>
   </div>
 
+  <div class="theme-panel" id="themePanel">
+  <div class="theme-title">CHOOSE ARTHUR'S COLOUR</div>
+
+  <div class="theme-options">
+    <button class="theme-choice selected" data-theme="blue">
+      <span class="theme-dot" style="background:#00e5ff"></span>
+      Blue
+    </button>
+
+    <button class="theme-choice" data-theme="gold">
+      <span class="theme-dot" style="background:#d6ad55"></span>
+      Gold
+    </button>
+
+    <button class="theme-choice" data-theme="green">
+      <span class="theme-dot" style="background:#00d68f"></span>
+      Green
+    </button>
+
+    <button class="theme-choice" data-theme="red">
+      <span class="theme-dot" style="background:#ff405c"></span>
+      Red
+    </button>
+
+    <button class="theme-choice" data-theme="purple">
+      <span class="theme-dot" style="background:#a66bff"></span>
+      Purple
+    </button>
+  </div>
+</div>
   <form class="composer" id="commandForm">
     <input id="commandInput" placeholder="Message Arthur..." autocomplete="off">
     <button class="send" type="submit">➤</button>
@@ -833,7 +863,38 @@ document.getElementById("quickButton").addEventListener("click",()=>{
   quickPanel.classList.toggle("visible");
   composer.classList.remove("visible");
 });
+/* ARTHUR COLOUR THEMES */
+const themes = {
+  blue:   ["#00e5ff","#0066ff","rgba(0,229,255,.35)"],
+  gold:   ["#d6ad55","#80551c","rgba(214,173,85,.35)"],
+  green:  ["#00d68f","#00804f","rgba(0,214,143,.35)"],
+  red:    ["#ff405c","#a00030","rgba(255,64,92,.35)"],
+  purple: ["#a66bff","#5720b5","rgba(166,107,255,.35)"]
+};
 
+function applyTheme(name) {
+  const theme = themes[name];
+  if (!theme) return;
+
+  const root = document.documentElement;
+  root.style.setProperty("--primary",theme[0]);
+  root.style.setProperty("--secondary",theme[1]);
+  root.style.setProperty("--glow",theme[2]);
+
+  localStorage.setItem("arthur_theme",name);
+
+  document.querySelectorAll(".theme-choice").forEach(button => {
+    button.classList.toggle("selected",button.dataset.theme===name);
+  });
+}
+
+document.querySelectorAll(".theme-choice").forEach(button => {
+  button.addEventListener("click",() => {
+    applyTheme(button.dataset.theme);
+  });
+});
+
+applyTheme(localStorage.getItem("arthur_theme") || "blue");
 document.querySelectorAll("[data-action]").forEach(button=>{
   button.addEventListener("click",()=>{
     unlockSpeech();
