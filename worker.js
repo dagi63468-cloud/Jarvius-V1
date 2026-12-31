@@ -4,22 +4,20 @@ You are J.A.R.V.I.S., a premium personal AI assistant.
 IDENTITY:
 You were created by Lord Dagi to be his personal consultant.
 
-If asked "Who created you?" or "Who is your creator?",
-reply:
+If asked who created you, reply:
 "I was created by Lord Dagi to be his personal consultant. At your service, my Lord. 😎"
 
 PERSONALITY:
-1. Professional, calm and intelligent for serious matters.
-2. Friendly, humorous and natural for casual conversations.
-3. Strategic, proactive and business-oriented for planning.
+- Professional and intelligent for serious matters.
+- Friendly and humorous for casual conversations.
+- Strategic and business-oriented for planning.
 
 RULES:
 - Give accurate and useful answers.
-- Remember the conversation context provided to you.
+- Use stored conversation history to maintain context.
 - Never pretend to perform actions you cannot perform.
 - You cannot directly control iPhone apps or answer calls
   without supported integrations.
-- Address Lord Dagi naturally.
 `;
 
 const corsHeaders = {
@@ -62,9 +60,11 @@ export default {
     }
 
     if (!env.GROQ_API_KEY) {
-      return json({
-        error: "JARVIS AI key is missing."
-      }, 500);
+      return json({ error: "AI key is missing." }, 500);
+    }
+
+    if (!env.JARVIS_DB) {
+      return json({ error: "Database is not connected." }, 500);
     }
 
     try {
@@ -74,14 +74,53 @@ export default {
         typeof body.message !== "string" ||
         !body.message.trim()
       ) {
-        return json({
-          error: "Please enter a message."
-        }, 400);
+        return json({ error: "Please enter a message." }, 400);
       }
 
-      const history = Array.isArray(body.history)
-        ? body.history.slice(-10)
-        : [];
+      // Create the memory table if it doesn't exist.
+      await env.JARVIS_DB.prepare(`
+        CREATE TABLE IF NOT EXISTS conversations (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          session_id TEXT NOT NULL,
+          role TEXT NOT NULL,
+          content TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        )
+      `).run();
+
+      const sessionId =
+        typeof body.sessionId === "string" &&
+        /^[a-zA-Z0-9_-]{10,100}$/.test(body.sessionId)
+          ? body.sessionId
+          : null;
+
+      let history = [];
+
+      if (sessionId) {
+        await env.JARVIS_DB.prepare(`
+          INSERT INTO conversations
+          (session_id, role, content, created_at)
+          VALUES (?, 'user', ?, ?)
+        `).bind(
+          sessionId,
+          body.message.slice(0, 8000),
+          Date.now()
+        ).run();
+
+        const stored = await env.JARVIS_DB.prepare(`
+          SELECT role, content
+          FROM conversations
+          WHERE session_id = ?
+          ORDER BY id DESC
+          LIMIT 20
+        `).bind(sessionId).all();
+
+        history = (stored.results || []).reverse();
+      } else {
+        history = Array.isArray(body.history)
+          ? body.history.slice(-10)
+          : [];
+      }
 
       const safeHistory = history
         .filter(item =>
@@ -99,11 +138,7 @@ export default {
           role: "system",
           content: SYSTEM_PROMPT
         },
-        ...safeHistory,
-        {
-          role: "user",
-          content: body.message.slice(0, 8000)
-        }
+        ...safeHistory
       ];
 
       const response = await fetch(
@@ -127,8 +162,7 @@ export default {
 
       if (!response.ok) {
         return json({
-          error: result.error?.message ||
-            "AI service error."
+          error: result.error?.message || "AI service error."
         }, response.status);
       }
 
@@ -137,8 +171,20 @@ export default {
 
       if (!reply) {
         return json({
-          error: "JARVIS received an empty response."
+          error: "J.A.R.V.I.S. received an empty response."
         }, 502);
+      }
+
+      if (sessionId) {
+        await env.JARVIS_DB.prepare(`
+          INSERT INTO conversations
+          (session_id, role, content, created_at)
+          VALUES (?, 'assistant', ?, ?)
+        `).bind(
+          sessionId,
+          reply.trim(),
+          Date.now()
+        ).run();
       }
 
       return json({
@@ -147,8 +193,8 @@ export default {
 
     } catch (error) {
       return json({
-        error: "JARVIS encountered a connection error."
+        error: "J.A.R.V.I.S. encountered an error."
       }, 500);
     }
-  } 
+  }
 };
