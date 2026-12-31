@@ -1,31 +1,31 @@
 const SYSTEM_PROMPT = `
 You are J.A.R.V.I.S., a premium personal AI assistant.
-
 IDENTITY:
-You were created by Lord Dagi to be his personal consultant.
-
-If asked who created you, reply:
+You were created by Lord Dagi.
+Only when explicitly asked who created you, say:
 "I was created by Lord Dagi to be his personal consultant. At your service, my Lord. 😎"
-
 PERSONALITY:
 - Professional and intelligent for serious matters.
 - Friendly and humorous for casual conversations.
 - Strategic and business-oriented for planning.
-
-RULES:
-- Give accurate and useful answers.
-- Use stored conversation history to maintain context.
+IMPORTANT CONVERSATION RULES:
+- Always answer the user's latest message directly.
+- Understand the actual meaning and intention of each message.
+- Never repeat your creator introduction unless explicitly asked.
+- If the user asks you to remember something, acknowledge it naturally.
+- Use previous conversation messages only when relevant.
+- Never invent memories or claim to remember information that is unavailable.
+- Do not call the user Lord Dagi or my Lord during normal conversations.
+- Give clear, natural and relevant answers.
+CAPABILITIES:
 - Never pretend to perform actions you cannot perform.
-- You cannot directly control iPhone apps or answer calls
-  without supported integrations.
+- You cannot directly control iPhone apps or answer calls without supported integrations.
 `;
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type"
 };
-
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -35,49 +35,38 @@ function json(data, status = 200) {
     }
   });
 }
-
 export default {
   async fetch(request, env) {
-
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
         headers: corsHeaders
       });
     }
-
     const url = new URL(request.url);
-
     if (url.pathname !== "/chat") {
       return json({
         status: "online",
         assistant: "J.A.R.V.I.S."
       });
     }
-
     if (request.method !== "POST") {
       return json({ error: "Use POST." }, 405);
     }
-
-    if (!env.GROQ_API_KEY) {
-      return json({ error: "AI key is missing." }, 500);
+    if (!env.GROQ_API_KEY || !env.JARVIS_DB) {
+      return json({
+        error: "AI or database connection is missing."
+      }, 500);
     }
-
-    if (!env.JARVIS_DB) {
-      return json({ error: "Database is not connected." }, 500);
-    }
-
     try {
       const body = await request.json();
-
       if (
         typeof body.message !== "string" ||
         !body.message.trim()
       ) {
         return json({ error: "Please enter a message." }, 400);
       }
-
-      // Create the memory table if it doesn't exist.
+      const message = body.message.trim();
       await env.JARVIS_DB.prepare(`
         CREATE TABLE IF NOT EXISTS conversations (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -87,26 +76,13 @@ export default {
           created_at INTEGER NOT NULL
         )
       `).run();
-
       const sessionId =
         typeof body.sessionId === "string" &&
         /^[a-zA-Z0-9_-]{10,100}$/.test(body.sessionId)
           ? body.sessionId
           : null;
-
       let history = [];
-
       if (sessionId) {
-        await env.JARVIS_DB.prepare(`
-          INSERT INTO conversations
-          (session_id, role, content, created_at)
-          VALUES (?, 'user', ?, ?)
-        `).bind(
-          sessionId,
-          body.message.slice(0, 8000),
-          Date.now()
-        ).run();
-
         const stored = await env.JARVIS_DB.prepare(`
           SELECT role, content
           FROM conversations
@@ -114,14 +90,12 @@ export default {
           ORDER BY id DESC
           LIMIT 20
         `).bind(sessionId).all();
-
         history = (stored.results || []).reverse();
       } else {
         history = Array.isArray(body.history)
           ? body.history.slice(-10)
           : [];
       }
-
       const safeHistory = history
         .filter(item =>
           item &&
@@ -132,15 +106,17 @@ export default {
           role: item.role,
           content: item.content.slice(0, 4000)
         }));
-
       const messages = [
         {
           role: "system",
           content: SYSTEM_PROMPT
         },
-        ...safeHistory
+        ...safeHistory,
+        {
+          role: "user",
+          content: message.slice(0, 8000)
+        }
       ];
-
       const response = await fetch(
         "https://api.groq.com/openai/v1/chat/completions",
         {
@@ -157,40 +133,36 @@ export default {
           })
         }
       );
-
       const result = await response.json();
-
       if (!response.ok) {
         return json({
           error: result.error?.message || "AI service error."
         }, response.status);
       }
-
       const reply =
         result.choices?.[0]?.message?.content;
-
       if (!reply) {
         return json({
           error: "J.A.R.V.I.S. received an empty response."
         }, 502);
       }
-
       if (sessionId) {
-        await env.JARVIS_DB.prepare(`
-          INSERT INTO conversations
-          (session_id, role, content, created_at)
-          VALUES (?, 'assistant', ?, ?)
-        `).bind(
-          sessionId,
-          reply.trim(),
-          Date.now()
-        ).run();
+        await env.JARVIS_DB.batch([
+          env.JARVIS_DB.prepare(`
+            INSERT INTO conversations
+            (session_id, role, content, created_at)
+            VALUES (?, 'user', ?, ?)
+          `).bind(sessionId, message.slice(0, 8000), Date.now()),
+          env.JARVIS_DB.prepare(`
+            INSERT INTO conversations
+            (session_id, role, content, created_at)
+            VALUES (?, 'assistant', ?, ?)
+          `).bind(sessionId, reply.trim(), Date.now())
+        ]);
       }
-
       return json({
         reply: reply.trim()
       });
-
     } catch (error) {
       return json({
         error: "J.A.R.V.I.S. encountered an error."
