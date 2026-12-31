@@ -44,6 +44,39 @@ export default {
       });
     }
     const url = new URL(request.url);
+    if (url.pathname === "/tts") {
+      if (request.method !== "POST") {
+        return json({ error: "Use POST." }, 405);
+      }
+      if (!env.AI) {
+        return json({ error: "Voice connection (AI binding) is missing." }, 500);
+      }
+      try {
+        const body = await request.json();
+        const text =
+          typeof body.text === "string" ? body.text.trim().slice(0, 1200) : "";
+        if (!text) {
+          return json({ error: "No text to speak." }, 400);
+        }
+        const speakers = [
+          "arcas", "orion", "orpheus", "perseus", "angus", "helios", "zeus"
+        ];
+        const speaker = speakers.includes(body.speaker) ? body.speaker : "orion";
+        const audio = await env.AI.run(
+          "@cf/deepgram/aura-1",
+          { text, speaker, encoding: "mp3" },
+          { returnRawResponse: true }
+        );
+        if (!audio.ok) {
+          return json({ error: "Cloud voice unavailable." }, 502);
+        }
+        return new Response(audio.body, {
+          headers: { ...corsHeaders, "Content-Type": "audio/mpeg" }
+        });
+      } catch (error) {
+        return json({ error: "Cloud voice unavailable." }, 502);
+      }
+    }
     if (url.pathname !== "/chat") {
       return json({
         status: "online",
