@@ -150,8 +150,33 @@ function displayMessage(role, message) {
   chat.innerHTML += `<br><strong>${label}:</strong> ${escapeHtml(message)}`;
   chat.scrollTop = chat.scrollHeight;
 }
+function speak(text) {
+  if (!('speechSynthesis' in window)) {
+    displayMessage('assistant', 'Voice output is not supported.');
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = 'en-US';
+  speech.rate = 0.95;
+  speech.pitch = 0.85;
+  speech.volume = 1;
+
+  window.speechSynthesis.speak(speech);
+}
 
 async function askJarvis(message) {
+  
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = 'en-US';
+  speech.rate = 0.95;
+  speech.pitch = 0.85;
+  speech.volume = 1;
+
+  window.speechSynthesis.speak(speech);
+}
   displayMessage('user', message);
 
   const loading = document.createElement('div');
@@ -182,7 +207,7 @@ async function askJarvis(message) {
     );
 
     displayMessage('assistant', data.reply);
-
+    speak(data.reply);
   } catch (error) {
     loading.remove();
     displayMessage('assistant', 'Connection problem: ' + error.message);
