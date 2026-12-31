@@ -78,6 +78,9 @@ button{-webkit-tap-highlight-color:transparent}
 <section class="panel">
 <div class="section-title">ASSISTANT STATUS</div>
 <div class="status">● <b>Interface ready</b><br>● Voice input available when supported<br>● AI brain connected<br>● <b id="voiceStatus">Voice: tap Test voice</b></div>
+<select class="test-voice" id="voiceSelect" aria-label="Voice">
+<option value="orion">Orion</option><option value="arcas">Arcas</option><option value="orpheus">Orpheus</option><option value="perseus">Perseus</option><option value="angus">Angus</option><option value="helios">Helios</option><option value="zeus">Zeus</option>
+</select>
 <button class="test-voice" id="testVoice" type="button">🔊 Test voice</button>
 </section>
 <section class="panel">
@@ -136,7 +139,24 @@ if(!voice)voice=us.find(v=>v.name.startsWith("Samantha"))||us.find(v=>v.default)
 }
 if(synth){pickVoice();synth.onvoiceschanged=pickVoice;}
 
+const TTS_URL=API_URL.replace(/\/chat$/,"/tts");
+const voiceSelect=document.getElementById("voiceSelect");
+try{voiceSelect.value=localStorage.getItem("jarvis_voice")||"orion";}catch(error){}
+if(!voiceSelect.value)voiceSelect.value="orion";
+voiceSelect.addEventListener("change",()=>{
+try{localStorage.setItem("jarvis_voice",voiceSelect.value);}catch(error){}
+voiceStatus.textContent="Voice chosen. Tap Test voice";
+});
+const player=new Audio();
+const SILENCE="data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+let playerReady=false,playerUrl=null;
+
 function unlockSpeech(){
+if(!playerReady){
+playerReady=true;
+player.src=SILENCE;
+player.play().catch(()=>{playerReady=false;});
+}
 if(!synth||unlocked)return;
 const silent=new SpeechSynthesisUtterance(" ");
 silent.volume=0;
@@ -157,9 +177,64 @@ function stopSpeaking(){
 talking=false;
 speechRun++;
 clearTimeout(speechTimer);
+player.onended=player.onerror=null;
+if(player.src!==SILENCE)player.pause();
 if(synth&&(synth.speaking||synth.pending))synth.cancel();
 }
-function speak(text,done){
+async function speak(text,done){
+let clean=cleanForSpeech(text);
+if(!clean){if(done)done();return;}
+if(clean.length>1200){
+const cut=clean.slice(0,1100);
+clean=cut.slice(0,cut.lastIndexOf(".")+1||1100)+" The rest is on the screen.";
+}
+stopSpeaking();
+const run=speechRun;
+talking=true;
+voiceStatus.textContent="Preparing voice...";
+const controller=new AbortController();
+const timeout=setTimeout(()=>controller.abort(),15000);
+const fallback=reason=>{
+if(run!==speechRun)return;
+speakLocal(clean,done,reason);
+};
+try{
+const response=await fetch(TTS_URL,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({text:clean,speaker:voiceSelect.value}),
+signal:controller.signal
+});
+const type=response.headers.get("Content-Type")||"";
+if(!response.ok||!type.startsWith("audio")){
+const data=await response.json().catch(()=>({}));
+throw new Error(data.error||"Worker not updated yet.");
+}
+const blob=await response.blob();
+if(run!==speechRun)return;
+if(playerUrl)URL.revokeObjectURL(playerUrl);
+playerUrl=URL.createObjectURL(blob);
+let ended=false;
+const end=()=>{
+if(ended||run!==speechRun)return;
+ended=true;talking=false;clearTimeout(speechTimer);
+if(done)done();
+};
+player.onended=end;
+player.onerror=()=>fallback("Audio could not play.");
+player.src=playerUrl;
+await player.play();
+if(run!==speechRun)return;
+voiceStatus.textContent="Speaking (cloud: "+voiceSelect.value+")";
+speechTimer=setTimeout(end,8000+clean.length*120);
+}catch(error){
+fallback(error.message);
+}finally{
+clearTimeout(timeout);
+}
+}
+function speakLocal(text,done,reason){
+const note="iPhone voice. "+reason;
 const finish=()=>{if(done)done();};
 const clean=cleanForSpeech(text);
 if(!synth||!clean){
@@ -179,7 +254,7 @@ if(voice)u.voice=voice;
 u.rate=0.95;
 u.pitch=0.85;
 u.volume=1;
-u.onstart=()=>{if(run===speechRun)voiceStatus.textContent="Speaking"+(voice?" ("+voice.name+")":"");};
+u.onstart=()=>{if(run===speechRun)voiceStatus.textContent=note;};
 u.onend=()=>{if(i===parts.length-1)end();};
 u.onerror=e=>{
 if(run!==speechRun)return;
@@ -337,9 +412,9 @@ listen();
 });
 document.getElementById("testVoice").addEventListener("click",()=>{
 if(busy)return;
-unlocked=true;
+unlockSpeech();
 stopListening();
-speak("Voice systems online. At your service.",()=>{if(standby)scheduleListen(600);});
+speak("Hello Dagmawi, it is good to hear from you. How can I help today?",()=>{if(standby)scheduleListen(600);});
 });
 document.addEventListener("visibilitychange",()=>{
 if(!document.hidden)return;
