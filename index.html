@@ -95,8 +95,21 @@ const input=document.getElementById("commandInput");
 const micButton=document.getElementById("micButton");
 const micLabel=document.getElementById("micLabel");
 const history=[];
-const sessionId=localStorage.getItem("jarvis_session")||crypto.randomUUID();
-localStorage.setItem("jarvis_session",sessionId);
+let sessionId;
+
+try {
+  sessionId = localStorage.getItem("jarvis_session");
+
+  if (!sessionId) {
+    sessionId = window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : "jarvis-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+
+    localStorage.setItem("jarvis_session", sessionId);
+  }
+} catch (error) {
+  sessionId = "jarvis-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+}
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function displayMessage(role,message){
 const label=role==="user"?"You":"J.A.R.V.I.S.";
