@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#03070d">
 <title>ARTHUR — Personal AI Assistant</title>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
 <style>
 :root {
   --primary:#00e5ff;
@@ -17,14 +15,12 @@
   --glass:rgba(12,20,32,.65);
   --border:rgba(255,255,255,.12);
 }
-
 * {
   box-sizing:border-box;
   margin:0;
   padding:0;
   -webkit-tap-highlight-color:transparent;
 }
-
 html,body {
   width:100%;
   height:100%;
@@ -33,9 +29,7 @@ html,body {
   color:#fff;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
 }
-
 button,input { font:inherit; }
-
 .phone-frame {
   position:relative;
   width:100%;
@@ -45,7 +39,6 @@ button,input { font:inherit; }
   display:flex;
   flex-direction:column;
 }
-
 .status-bar {
   position:relative;
   z-index:20;
@@ -56,14 +49,12 @@ button,input { font:inherit; }
   font-weight:600;
   color:rgba(255,255,255,.8);
 }
-
 .header {
   position:relative;
   z-index:20;
   text-align:center;
   padding-top:17px;
 }
-
 .brand {
   font-size:15px;
   font-weight:650;
@@ -71,7 +62,6 @@ button,input { font:inherit; }
   color:var(--primary);
   text-shadow:0 0 18px var(--glow);
 }
-
 .state-label {
   margin-top:8px;
   font-size:10px;
@@ -79,19 +69,16 @@ button,input { font:inherit; }
   text-transform:uppercase;
   color:rgba(255,255,255,.48);
 }
-
 #canvas-container {
   position:absolute;
   inset:0;
   z-index:1;
 }
-
 #canvas-container canvas {
   display:block;
   width:100%;
   height:100%;
 }
-
 .ambient-glow {
   position:absolute;
   top:47%;
@@ -107,7 +94,6 @@ button,input { font:inherit; }
   z-index:0;
   transition:opacity .3s;
 }
-
 .middle {
   position:relative;
   z-index:10;
@@ -119,7 +105,6 @@ button,input { font:inherit; }
   min-height:0;
   pointer-events:none;
 }
-
 .orb-caption {
   margin-top:195px;
   font-size:10px;
@@ -128,7 +113,6 @@ button,input { font:inherit; }
   text-transform:uppercase;
   text-align:center;
 }
-
 .conversation {
   position:absolute;
   left:20px;
@@ -142,9 +126,7 @@ button,input { font:inherit; }
   padding:10px;
   background:linear-gradient(transparent,rgba(0,0,0,.2));
 }
-
 .conversation::-webkit-scrollbar { display:none; }
-
 .message {
   margin:8px auto;
   max-width:95%;
@@ -152,10 +134,8 @@ button,input { font:inherit; }
   line-height:1.5;
   overflow-wrap:anywhere;
 }
-
 .message.user { color:rgba(255,255,255,.65); }
 .message.assistant { color:#fff; }
-
 .message strong {
   color:var(--primary);
   font-size:10px;
@@ -163,7 +143,6 @@ button,input { font:inherit; }
   display:block;
   margin-bottom:3px;
 }
-
 .bottom-dock {
   position:relative;
   z-index:30;
@@ -173,7 +152,6 @@ button,input { font:inherit; }
   align-items:center;
   gap:13px;
 }
-
 .pill-dock {
   width:100%;
   max-width:390px;
@@ -188,7 +166,6 @@ button,input { font:inherit; }
   -webkit-backdrop-filter:blur(22px);
   box-shadow:0 12px 32px rgba(0,0,0,.5);
 }
-
 .btn {
   border:0;
   background:transparent;
@@ -203,9 +180,7 @@ button,input { font:inherit; }
   font-size:10px;
   cursor:pointer;
 }
-
 .btn:active { transform:scale(.94); }
-
 .btn svg {
   width:21px;
   height:21px;
@@ -215,9 +190,7 @@ button,input { font:inherit; }
   stroke-linecap:round;
   stroke-linejoin:round;
 }
-
 .btn.active { color:var(--primary); }
-
 .btn-mic {
   width:59px;
   height:59px;
@@ -227,30 +200,25 @@ button,input { font:inherit; }
   color:#02060c;
   box-shadow:0 0 25px var(--glow);
 }
-
 .btn-mic svg {
   stroke:#02060c;
   width:25px;
   height:25px;
   stroke-width:2.2;
 }
-
 .btn-mic.listening { animation:pulse 1.4s infinite; }
-
 @keyframes pulse {
   50% {
     box-shadow:0 0 42px var(--primary);
     transform:scale(1.06);
   }
 }
-
 .home-indicator {
   width:134px;
   height:5px;
   border-radius:5px;
   background:rgba(255,255,255,.35);
 }
-
 .quick-panel {
   position:absolute;
   z-index:40;
@@ -266,9 +234,7 @@ button,input { font:inherit; }
   grid-template-columns:repeat(3,1fr);
   gap:10px;
 }
-
 .quick-panel.visible { display:grid; }
-
 .quick-item {
   padding:15px 5px;
   border:1px solid var(--border);
@@ -277,14 +243,12 @@ button,input { font:inherit; }
   color:#fff;
   font-size:11px;
 }
-
 .quick-item span {
   display:block;
   font-size:22px;
   margin-bottom:7px;
   color:var(--primary);
 }
-
 .theme-panel {
   position:absolute;
   z-index:50;
@@ -298,9 +262,7 @@ button,input { font:inherit; }
   backdrop-filter:blur(25px);
   display:none;
 }
-
 .theme-panel.visible { display:block; }
-
 .theme-title {
   color:var(--primary);
   font-size:11px;
@@ -308,13 +270,11 @@ button,input { font:inherit; }
   margin-bottom:15px;
   text-align:center;
 }
-
 .theme-options {
   display:grid;
   grid-template-columns:repeat(5,1fr);
   gap:8px;
 }
-
 .theme-choice {
   border:1px solid var(--border);
   background:rgba(255,255,255,.05);
@@ -324,7 +284,6 @@ button,input { font:inherit; }
   font-size:10px;
   cursor:pointer;
 }
-
 .theme-dot {
   display:block;
   width:25px;
@@ -332,12 +291,10 @@ button,input { font:inherit; }
   border-radius:50%;
   margin:0 auto 8px;
 }
-
 .theme-choice.selected {
   border-color:var(--primary);
   background:rgba(255,255,255,.12);
 }
-
 .composer {
   position:absolute;
   z-index:45;
@@ -352,9 +309,7 @@ button,input { font:inherit; }
   border:1px solid var(--primary);
   border-radius:30px;
 }
-
 .composer.visible { display:flex; }
-
 .composer input {
   flex:1;
   min-width:0;
@@ -365,7 +320,6 @@ button,input { font:inherit; }
   font-size:14px;
   padding:10px 0;
 }
-
 .send {
   width:39px;
   height:39px;
@@ -375,7 +329,6 @@ button,input { font:inherit; }
   color:#02060c;
   font-size:19px;
 }
-
 @media(min-width:520px) {
   .phone-frame {
     width:390px;
@@ -387,138 +340,103 @@ button,input { font:inherit; }
 }
 </style>
 </head>
-
 <body>
-
 <div class="phone-frame">
-
   <div class="status-bar">
     <span id="clock">9:41</span>
     <span>● 5G</span>
   </div>
-
   <header class="header">
     <div class="brand">ARTHUR</div>
     <div class="state-label" id="stateLabel">STANDBY</div>
   </header>
-
   <div class="ambient-glow" id="ambientGlow"></div>
   <div id="canvas-container"></div>
-
   <main class="middle">
     <div class="orb-caption" id="orbCaption">YOUR ASSISTANT IS READY</div>
   </main>
-
   <div class="conversation" id="chat" aria-live="polite"></div>
-
   <div class="quick-panel" id="quickPanel">
-
-    <button class="quick-item" data-action="Search">
-      <span>⌕</span>Search
-    </button>
-
-    <button class="quick-item" data-action="Music">
-      <span>♫</span>Music
-    </button>
-
-    <button class="quick-item" data-action="YouTube">
-      <span>▶</span>YouTube
-    </button>
-
-    <button class="quick-item" data-action="Reminders">
-      <span>◷</span>Reminders
-    </button>
-
-    <button class="quick-item" data-action="Files">
-      <span>▤</span>Files
-    </button>
-
-    <button class="quick-item" data-action="Settings">
-      <span>⚙</span>Settings
-    </button>
-
-    <button class="quick-item" id="openThemes" type="button">
-      <span>🎨</span>Colours
-    </button>
-
+<button class="quick-item" data-action="Search">
+  <span>⌕</span>Search
+</button>
+<button class="quick-item" data-action="Music">
+  <span>♫</span>Music
+</button>
+<button class="quick-item" data-action="YouTube">
+  <span>▶</span>YouTube
+</button>
+<button class="quick-item" data-action="Reminders">
+  <span>◷</span>Reminders
+</button>
+<button class="quick-item" data-action="Files">
+  <span>▤</span>Files
+</button>
+<button class="quick-item" data-action="Settings">
+  <span>⚙</span>Settings
+</button>
+<button class="quick-item" id="openThemes" type="button">
+  <span>🎨</span>Colours
+</button>
   </div>
-
   <div class="theme-panel" id="themePanel">
     <div class="theme-title">CHOOSE ARTHUR'S COLOUR</div>
-
-    <div class="theme-options">
-
-      <button class="theme-choice" data-theme="blue">
-        <span class="theme-dot" style="background:#00e5ff"></span>
-        Blue
-      </button>
-
-      <button class="theme-choice" data-theme="gold">
-        <span class="theme-dot" style="background:#d6ad55"></span>
-        Gold
-      </button>
-
-      <button class="theme-choice" data-theme="green">
-        <span class="theme-dot" style="background:#00d68f"></span>
-        Green
-      </button>
-
-      <button class="theme-choice" data-theme="red">
-        <span class="theme-dot" style="background:#ff405c"></span>
-        Red
-      </button>
-
-      <button class="theme-choice" data-theme="purple">
-        <span class="theme-dot" style="background:#a66bff"></span>
-        Purple
-      </button>
-
-    </div>
+<div class="theme-options">
+  <button class="theme-choice" data-theme="blue">
+    <span class="theme-dot" style="background:#00e5ff"></span>
+    Blue
+  </button>
+  <button class="theme-choice" data-theme="gold">
+    <span class="theme-dot" style="background:#d6ad55"></span>
+    Gold
+  </button>
+  <button class="theme-choice" data-theme="green">
+    <span class="theme-dot" style="background:#00d68f"></span>
+    Green
+  </button>
+  <button class="theme-choice" data-theme="red">
+    <span class="theme-dot" style="background:#ff405c"></span>
+    Red
+  </button>
+  <button class="theme-choice" data-theme="purple">
+    <span class="theme-dot" style="background:#a66bff"></span>
+    Purple
+  </button>
+</div>
   </div>
-
   <form class="composer" id="commandForm">
     <input id="commandInput" placeholder="Message Arthur..." autocomplete="off">
     <button class="send" type="submit">➤</button>
   </form>
-
   <div class="bottom-dock">
     <div class="pill-dock">
-
-      <button class="btn" id="talkButton" type="button">
-        <svg viewBox="0 0 24 24">
-          <path d="M3 12h3m3-5v10m4-14v18m4-14v10m3-5h1"/>
-        </svg>
-        <span>TYPE</span>
-      </button>
-
-      <button class="btn btn-mic" id="micButton" type="button" aria-label="Microphone">
-        <svg viewBox="0 0 24 24">
-          <rect x="9" y="2" width="6" height="12" rx="3"/>
-          <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>
-        </svg>
-      </button>
-
-      <button class="btn" id="quickButton" type="button">
-        <svg viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9"/>
-          <path d="M12 7v10m-5-5h10"/>
-        </svg>
-        <span>TOOLS</span>
-      </button>
-
-    </div>
-
-    <div class="home-indicator"></div>
-  </div>
-
+  <button class="btn" id="talkButton" type="button">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 12h3m3-5v10m4-14v18m4-14v10m3-5h1"/>
+    </svg>
+    <span>TYPE</span>
+  </button>
+  <button class="btn btn-mic" id="micButton" type="button" aria-label="Microphone">
+    <svg viewBox="0 0 24 24">
+      <rect x="9" y="2" width="6" height="12" rx="3"/>
+      <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>
+    </svg>
+  </button>
+  <button class="btn" id="quickButton" type="button">
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v10m-5-5h10"/>
+    </svg>
+    <span>TOOLS</span>
+  </button>
 </div>
-
+<div class="home-indicator"></div>
+  </div>
+</div>
 <script>
-
 /* BACKEND CONNECTION — UNCHANGED */
 const API_URL="https://broken-scene-ef26.dagi63468.workers.dev/chat";
 const TTS_URL=API_URL.replace(/\/chat$/,"/tts");
-
 /* ELEMENTS */
 const chat=document.getElementById("chat");
 const input=document.getElementById("commandInput");
@@ -529,58 +447,44 @@ const glowEl=document.getElementById("ambientGlow");
 const quickPanel=document.getElementById("quickPanel");
 const themePanel=document.getElementById("themePanel");
 const composer=document.getElementById("commandForm");
-
 /* SESSION ID — UNCHANGED */
 let sessionId;
-
 try {
   sessionId=localStorage.getItem("jarvis_session");
-
   if(!sessionId) {
     sessionId=window.crypto?.randomUUID
       ?window.crypto.randomUUID()
       :"jarvis-"+Date.now()+"-"+Math.random().toString(36).slice(2);
-
     localStorage.setItem("jarvis_session",sessionId);
   }
 } catch(error) {
   sessionId="jarvis-"+Date.now()+"-"+Math.random().toString(36).slice(2);
 }
-
 const history=[];
-
 /* CONVERSATION */
 function displayMessage(role,message) {
   const item=document.createElement("div");
   item.className="message "+role;
-
   const label=document.createElement("strong");
   label.textContent=role==="user"?"YOU":"ARTHUR";
-
   const content=document.createElement("span");
   content.textContent=message;
-
   item.appendChild(label);
   item.appendChild(content);
   chat.appendChild(item);
-
   chat.scrollTop=chat.scrollHeight;
-
   while(chat.children.length>8) {
     chat.removeChild(chat.firstChild);
   }
 }
-
 /* CLOCK */
 function updateClock() {
   const now=new Date();
   document.getElementById("clock").textContent=
     now.getHours()+":"+String(now.getMinutes()).padStart(2,"0");
 }
-
 updateClock();
 setInterval(updateClock,15000);
-
 /* STATES */
 let busy=false;
 let standby=false;
@@ -590,28 +494,22 @@ let recognition=null;
 let restartTimer=null;
 let quietRounds=0;
 let talking=false;
-
 function setState(state) {
   stateLabel.textContent=state.toUpperCase();
-
   orbCaption.textContent={
     standby:"YOUR ASSISTANT IS READY",
     listening:"I'M LISTENING",
     thinking:"PROCESSING YOUR REQUEST",
     speaking:"ARTHUR IS SPEAKING"
   }[state]||"READY";
-
   window.arthurState=state;
 }
-
 function setMic() {
   micButton.classList.toggle("listening",listening);
-
   if(busy) setState("thinking");
   else if(listening) setState("listening");
   else setState("standby");
 }
-
 /* THEME SYSTEM */
 const themes={
   blue:{
@@ -640,41 +538,33 @@ const themes={
     glow:"rgba(166,107,255,.35)"
   }
 };
-
 let orbThemeMaterials=[];
-
 function applyTheme(name) {
   const theme=themes[name]||themes.blue;
   const root=document.documentElement;
-
   root.style.setProperty("--primary",theme.primary);
   root.style.setProperty("--secondary",theme.secondary);
   root.style.setProperty("--glow",theme.glow);
-
   orbThemeMaterials.forEach(item=>{
     item.material.color.set(
       item.secondary?theme.secondary:theme.primary
     );
   });
-
   document.querySelectorAll(".theme-choice").forEach(button=>{
     button.classList.toggle(
       "selected",
       button.dataset.theme===name
     );
   });
-
   try {
     localStorage.setItem("arthur_theme",name);
   } catch(error) {
     console.warn("Theme could not be saved.");
   }
 }
-
 function registerOrbMaterial(material,secondary=false) {
   orbThemeMaterials.push({material,secondary});
 }
-
 document.querySelectorAll(".theme-choice").forEach(button=>{
   button.addEventListener("click",()=>{
     applyTheme(button.dataset.theme);
@@ -682,98 +572,54 @@ document.querySelectorAll(".theme-choice").forEach(button=>{
     quickPanel.classList.remove("visible");
   });
 });
-
 /* RESTORE SAVED THEME */
 let savedTheme="blue";
-
 try {
   savedTheme=localStorage.getItem("arthur_theme")||"blue";
 } catch(error) {}
-
 applyTheme(savedTheme);
-
 /* TOOLS PANEL */
 document.getElementById("quickButton").addEventListener("click",()=>{
   quickPanel.classList.toggle("visible");
   themePanel.classList.remove("visible");
   composer.classList.remove("visible");
 });
-
 /* OPEN COLOUR SELECTOR */
 document.getElementById("openThemes").addEventListener("click",()=>{
   quickPanel.classList.remove("visible");
   themePanel.classList.toggle("visible");
 });
-
 /* TEXT INPUT */
 document.getElementById("talkButton").addEventListener("click",()=>{
   composer.classList.toggle("visible");
   quickPanel.classList.remove("visible");
   themePanel.classList.remove("visible");
-
   if(composer.classList.contains("visible"))input.focus();
 });
-
 composer.addEventListener("submit",event=>{
   event.preventDefault();
-  unlockSpeech();
-
+  unlockAudio();
   const message=input.value.trim();
-
   if(!message||busy)return;
-
   input.value="";
   composer.classList.remove("visible");
-
   askJarvis(message);
 });
-
-/* CLOUD VOICE — ZEUS */
+/* CLOUD VOICE — ZEUS ONLY */
 const player=new Audio();
 player.volume=1;
-
 const SILENCE="data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
-
 let playerReady=false;
 let playerUrl=null;
 let speechRun=0;
-let speechTimer=null;
-
-const synth=window.speechSynthesis;
-let voice=null;
-let unlocked=false;
-
-function pickVoice() {
-  if(!synth)return;
-
-  const voices=synth.getVoices();
-
-  voice=voices.find(v=>/^en[-_]US/i.test(v.lang)&&/Samantha/i.test(v.name))
-    ||voices.find(v=>/^en[-_]US/i.test(v.lang)&&v.default)
-    ||voices.find(v=>/^en[-_]US/i.test(v.lang))
-    ||null;
+function unlockAudio() {
+  if(playerReady)return;
+  playerReady=true;
+  player.src=SILENCE;
+  player.play().catch(()=>{
+    playerReady=false;
+  });
 }
-
-if(synth) {
-  pickVoice();
-  synth.onvoiceschanged=pickVoice;
-}
-
-function unlockSpeech() {
-  if(!playerReady) {
-    playerReady=true;
-    player.src=SILENCE;
-    player.play().catch(()=>{playerReady=false;});
-  }
-
-  if(synth&&!unlocked) {
-    const silent=new SpeechSynthesisUtterance(" ");
-    silent.volume=0;
-    synth.speak(silent);
-    unlocked=true;
-  }
-}
-
 function cleanForSpeech(text) {
   return String(text)
     .replace(/```[\s\S]*?```/g," The code is on the screen. ")
@@ -784,79 +630,52 @@ function cleanForSpeech(text) {
     .replace(/\s+/g," ")
     .trim();
 }
-
 function stopSpeaking() {
   talking=false;
   speechRun++;
-
-  clearTimeout(speechTimer);
-
   player.onended=null;
   player.onerror=null;
   player.pause();
-
-  if(synth&&(synth.speaking||synth.pending)) {
-    synth.cancel();
-  }
+  try {
+    player.currentTime=0;
+  } catch(error) {}
 }
-
-/* FIXED VOICE SYSTEM — ZEUS FIRST, BROWSER VOICE ONLY AS BACKUP */
+/* ZEUS-ONLY SPEAKING SYSTEM */
 async function speak(text,done) {
-
   const clean=cleanForSpeech(text);
-
   if(!clean) {
     if(done)done();
     return;
   }
-
   stopSpeaking();
-
   const run=speechRun;
-
   talking=true;
   setState("speaking");
-
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),15000);
-
+  const timeout=setTimeout(()=>controller.abort(),20000);
   let finished=false;
-  let fallbackStarted=false;
-
   function finish() {
-
     if(finished||run!==speechRun)return;
-
     finished=true;
     talking=false;
-
-    clearTimeout(speechTimer);
-
     player.onended=null;
     player.onerror=null;
-
     if(done)done();
   }
-
-  function fallback() {
-
-    if(finished||fallbackStarted||run!==speechRun)return;
-
-    fallbackStarted=true;
+  function voiceFailed() {
+    if(finished||run!==speechRun)return;
     finished=true;
-
-    clearTimeout(speechTimer);
-
+    talking=false;
     player.onended=null;
     player.onerror=null;
-
     player.pause();
-
-    speakLocal(clean,done);
+    displayMessage(
+      "assistant",
+      "I couldn't connect to Zeus voice. Please check the connection and try again."
+    );
+    if(done)done();
   }
-
   try {
-
     const response=await fetch(TTS_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json"},
@@ -866,205 +685,139 @@ async function speak(text,done) {
       }),
       signal:controller.signal
     });
-
-    const type=response.headers.get("Content-Type")||"";
-
-    if(!response.ok||!type.startsWith("audio")) {
-      throw new Error("Cloud voice unavailable");
+    if(!response.ok) {
+      throw new Error("Zeus voice request failed.");
     }
-
+    const type=response.headers.get("Content-Type")||"";
+    if(!type.toLowerCase().startsWith("audio")) {
+      throw new Error("The server did not return audio.");
+    }
     const blob=await response.blob();
-
+    if(!blob.size) {
+      throw new Error("Empty audio response.");
+    }
     if(run!==speechRun||finished)return;
-
-    if(playerUrl)URL.revokeObjectURL(playerUrl);
-
+    clearTimeout(timeout);
+    if(playerUrl) {
+      URL.revokeObjectURL(playerUrl);
+      playerUrl=null;
+    }
     playerUrl=URL.createObjectURL(blob);
-
     player.src=playerUrl;
     player.volume=1;
-
     player.onended=finish;
-    player.onerror=fallback;
-
+    player.onerror=voiceFailed;
     await player.play();
-
   } catch(error) {
-
-    fallback();
-
-  } finally {
-
     clearTimeout(timeout);
-
+    voiceFailed();
   }
 }
-
-/* BACKUP BROWSER VOICE */
-function speakLocal(text,done) {
-
-  if(!synth) {
-    talking=false;
-    if(done)done();
-    return;
-  }
-
-  stopSpeaking();
-
-  const run=speechRun;
-
-  pickVoice();
-
-  const utterance=new SpeechSynthesisUtterance(text);
-
-  utterance.lang="en-US";
-
-  if(voice)utterance.voice=voice;
-
-  utterance.rate=.95;
-  utterance.pitch=.85;
-  utterance.volume=1;
-
-  talking=true;
-
-  utterance.onend=()=>{
-    if(run!==speechRun)return;
-
-    talking=false;
-
-    if(done)done();
-  };
-
-  utterance.onerror=()=>{
-    if(run!==speechRun)return;
-
-    talking=false;
-
-    if(done)done();
-  };
-
-  synth.speak(utterance);
-}
-
 /* MICROPHONE CONTROL */
 const SpeechRecognition=
   window.SpeechRecognition||window.webkitSpeechRecognition;
-
 const WAKE=/\b(?:wake up|hey|okay|ok)[,.!]?\s+(?:arthur|jarvis|jarvas|travis)\b[,.!?]*/i;
-
 function stopListening() {
   clearTimeout(restartTimer);
-
-  if(recognition&&listening) {
+  restartTimer=null;
+  if(recognition) {
     const old=recognition;
     recognition=null;
     listening=false;
-    old.abort();
+    try {
+      old.abort();
+    } catch(error) {}
+  } else {
+    listening=false;
   }
+  micButton.classList.remove("listening");
 }
-
 function turnOff(label) {
   standby=false;
   awake=false;
-
   stopListening();
   setMic();
-
   if(label)orbCaption.textContent=label;
 }
-
 function scheduleListen(delay) {
   clearTimeout(restartTimer);
-  restartTimer=setTimeout(listen,delay);
+  if(!standby)return;
+  restartTimer=setTimeout(()=>{
+    restartTimer=null;
+    listen();
+  },delay);
 }
-
 function listen() {
-
   if(!standby||busy||listening||!SpeechRecognition)return;
-
   const current=new SpeechRecognition();
-
   recognition=current;
   current.lang="en-US";
   current.interimResults=false;
-
+  current.continuous=false;
+  current.maxAlternatives=1;
   current.onresult=event=>{
-
     if(current!==recognition)return;
-
     quietRounds=0;
-    heard(event.results[0][0].transcript);
-  };
-
-  current.onerror=event=>{
-
-    if(current!==recognition)return;
-
-    if(event.error==="no-speech"||event.error==="aborted")return;
-
-    turnOff("MICROPHONE ERROR");
-  };
-
-  current.onend=()=>{
-
-    if(current!==recognition)return;
-
-    listening=false;
-    setMic();
-
-    if(!standby||busy)return;
-
-    if(++quietRounds>20) {
-      turnOff("TAP TO SPEAK");
-    } else {
-      scheduleListen(400);
+    const result=event.results[0];
+    if(result&&result[0]) {
+      heard(result[0].transcript.trim());
     }
   };
-
+  current.onerror=event=>{
+    if(current!==recognition)return;
+    if(
+      event.error==="no-speech"||
+      event.error==="aborted"
+    )return;
+    turnOff("MICROPHONE ERROR");
+  };
+  current.onend=()=>{
+    if(current!==recognition)return;
+    recognition=null;
+    listening=false;
+    setMic();
+    if(!standby||busy)return;
+    quietRounds++;
+    if(quietRounds>=60) {
+      turnOff("TAP TO SPEAK");
+    } else {
+      scheduleListen(800);
+    }
+  };
   try {
-
     current.start();
     listening=true;
     setMic();
-
   } catch(error) {
-
+    recognition=null;
+    listening=false;
     turnOff("TAP AGAIN");
-
   }
 }
-
 /* AI CONNECTION — PRESERVED */
 function finishTurn() {
-
   busy=false;
-
-  if(standby)scheduleListen(600);
-  else setMic();
+  if(standby) {
+    /* KEEP ARTHUR READY FOR THE NEXT COMMAND */
+    awake=true;
+    setMic();
+    scheduleListen(1000);
+  } else {
+    setMic();
+  }
 }
-
 async function askJarvis(message) {
-
   if(busy)return;
-
   busy=true;
-
   stopSpeaking();
   stopListening();
-
   setState("thinking");
-
   displayMessage("user",message);
-
   const loading=document.createElement("div");
   loading.className="message assistant";
-
   loading.innerHTML="<strong>ARTHUR</strong><span>Thinking...</span>";
-
   chat.appendChild(loading);
-
   try {
-
     const response=await fetch(API_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json"},
@@ -1074,50 +827,35 @@ async function askJarvis(message) {
         sessionId:sessionId
       })
     });
-
     const data=await response.json();
-
     loading.remove();
-
     if(!response.ok) {
       throw new Error(data.error||"AI connection failed.");
     }
-
     if(!data.reply) {
       throw new Error("Empty AI response.");
     }
-
     history.push(
       {role:"user",content:message},
       {role:"assistant",content:data.reply}
     );
-
     displayMessage("assistant",data.reply);
-
     speak(data.reply,finishTurn);
-
   } catch(error) {
-
     loading.remove();
-
-    displayMessage("assistant","Connection problem. Please try again.");
-
+    displayMessage(
+      "assistant",
+      "Connection problem. Please try again."
+    );
     finishTurn();
-
   }
 }
-
 /* QUICK ACTIONS */
 document.querySelectorAll("[data-action]").forEach(button=>{
-
   button.addEventListener("click",()=>{
-
-    unlockSpeech();
-
+    unlockAudio();
     const action=button.dataset.action;
-
     quickPanel.classList.remove("visible");
-
     if(action==="Search") {
       window.open("https://www.google.com","_blank");
     } else if(action==="YouTube") {
@@ -1127,374 +865,250 @@ document.querySelectorAll("[data-action]").forEach(button=>{
     } else {
       askJarvis("Help me with "+action);
     }
-
   });
-
 });
-
 /* VOICE COMMANDS */
 function heard(text) {
-
+  if(!text)return;
   const match=text.match(WAKE);
-
   if(match) {
-
     const rest=text.slice(match.index+match[0].length).trim();
-
-    awake=false;
-
+    awake=true;
     if(rest) {
       askJarvis(rest);
       return;
     }
-
     busy=true;
     stopListening();
-
     displayMessage("assistant","At your service.");
-
     speak("At your service.",()=>{
       awake=true;
       finishTurn();
     });
-
   } else if(awake) {
-
-    awake=false;
     askJarvis(text);
-
   } else if(/\b(show|open)\b.*\b(quick actions|tools)\b/i.test(text)) {
-
     quickPanel.classList.add("visible");
-
   }
 }
-
 /* MIC BUTTON */
 micButton.addEventListener("click",()=>{
-
-  unlockSpeech();
-
+  unlockAudio();
   if(!SpeechRecognition) {
-
-    displayMessage("assistant","Voice recognition is not supported here. Please type your message.");
+    displayMessage(
+      "assistant",
+      "Voice recognition is not supported here. Please type your message."
+    );
     return;
-
   }
-
   if(talking) {
-
     stopSpeaking();
     busy=false;
     turnOff();
     return;
-
   }
-
   if(standby) {
-
     turnOff();
     return;
-
   }
-
   if(busy)return;
-
   standby=true;
   awake=true;
   quietRounds=0;
-
   listen();
-
 });
-
 /* BACKGROUND CONTROL */
 document.addEventListener("visibilitychange",()=>{
-
   if(!document.hidden)return;
-
   if(talking) {
     stopSpeaking();
     busy=false;
   }
-
   turnOff();
-
 });
-
 /* THREE.JS ORB */
 const container=document.getElementById("canvas-container");
-
 let renderer,scene,camera;
 let smoothLevel=0;
 let orbReady=false;
-
 try {
-
   if(window.THREE) {
-
     scene=new THREE.Scene();
-
     camera=new THREE.PerspectiveCamera(
       45,
       container.clientWidth/container.clientHeight,
       .1,
       100
     );
-
     camera.position.z=5.4;
-
     renderer=new THREE.WebGLRenderer({
       antialias:true,
       alpha:true,
       powerPreference:"low-power"
     });
-
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
-
     renderer.setSize(
       container.clientWidth,
       container.clientHeight
     );
-
     container.appendChild(renderer.domElement);
-
     const orbGroup=new THREE.Group();
-
     orbGroup.position.y=.15;
     scene.add(orbGroup);
-
     const coreGeo=new THREE.IcosahedronGeometry(.68,2);
     const corePositions=coreGeo.attributes.position.array.slice();
-
     const coreMat=new THREE.MeshBasicMaterial({
       color:0x00e5ff,
       wireframe:true,
       transparent:true,
       opacity:.8
     });
-
     registerOrbMaterial(coreMat);
-
     const coreMesh=new THREE.Mesh(coreGeo,coreMat);
     orbGroup.add(coreMesh);
-
     const heartMat=new THREE.MeshBasicMaterial({
       color:0x00e5ff,
       transparent:true,
       opacity:.4
     });
-
     registerOrbMaterial(heartMat);
-
     const heartMesh=new THREE.Mesh(
       new THREE.SphereGeometry(.32,24,24),
       heartMat
     );
-
     orbGroup.add(heartMesh);
-
     function createRing(radius,tube,secondary,opacity,rx,ry) {
-
       const material=new THREE.MeshBasicMaterial({
         color:secondary?0x0066ff:0x00e5ff,
         transparent:true,
         opacity
       });
-
       registerOrbMaterial(material,secondary);
-
       const mesh=new THREE.Mesh(
         new THREE.TorusGeometry(radius,tube,10,72),
         material
       );
-
       mesh.rotation.x=rx;
       mesh.rotation.y=ry;
-
       orbGroup.add(mesh);
-
       return mesh;
     }
-
     const ring1=createRing(.98,.014,false,.85,1.1,.2);
     const ring2=createRing(1.22,.011,true,.7,.4,1);
     const ring3=createRing(1.44,.008,false,.45,-.7,.5);
-
     const tickGroup=new THREE.Group();
     const ticks=[];
-
     const tickMat=new THREE.MeshBasicMaterial({
       color:0x00e5ff,
       transparent:true,
       opacity:.55
     });
-
     registerOrbMaterial(tickMat);
-
     for(let i=0;i<40;i++) {
-
       const angle=i/40*Math.PI*2;
-
       const mesh=new THREE.Mesh(
         new THREE.BoxGeometry(.018,.09,.018),
         tickMat
       );
-
       mesh.position.set(
         Math.cos(angle)*1.62,
         Math.sin(angle)*1.62,
         0
       );
-
       mesh.rotation.z=angle+Math.PI/2;
-
       tickGroup.add(mesh);
       ticks.push(mesh);
     }
-
     orbGroup.add(tickGroup);
-
     const particleCount=180;
     const positions=new Float32Array(particleCount*3);
-
     for(let i=0;i<particleCount;i++) {
-
       const r=1.15+Math.random()*.9;
       const theta=Math.random()*Math.PI*2;
       const phi=Math.acos(2*Math.random()-1);
-
       positions[i*3]=r*Math.sin(phi)*Math.cos(theta);
       positions[i*3+1]=r*Math.sin(phi)*Math.sin(theta);
       positions[i*3+2]=r*Math.cos(phi);
-
     }
-
     const particleGeo=new THREE.BufferGeometry();
-
     particleGeo.setAttribute(
       "position",
       new THREE.BufferAttribute(positions,3)
     );
-
     const particleMat=new THREE.PointsMaterial({
       color:0x00e5ff,
       size:.032,
       transparent:true,
       opacity:.7
     });
-
     registerOrbMaterial(particleMat);
-
     const particles=new THREE.Points(
       particleGeo,
       particleMat
     );
-
     orbGroup.add(particles);
-
     orbReady=true;
-
     const clock=new THREE.Clock();
-
     function animate() {
-
       requestAnimationFrame(animate);
-
       const t=clock.getElapsedTime();
       const state=window.arthurState||"standby";
-
       const levels={
         standby:.07,
         listening:.55,
         thinking:.38,
         speaking:.72
       };
-
       const target=levels[state]||.07;
-
       smoothLevel+=(target-smoothLevel)*.08;
-
       const pos=coreGeo.attributes.position;
       const arr=pos.array;
-
       for(let i=0;i<arr.length;i+=3) {
-
         const ox=corePositions[i];
         const oy=corePositions[i+1];
         const oz=corePositions[i+2];
-
         const wave=Math.sin(ox*4+t*5)*Math.cos(oy*4+t*4);
-
         const scale=1+smoothLevel*(.25+wave*.15);
-
         arr[i]=ox*scale;
         arr[i+1]=oy*scale;
         arr[i+2]=oz*scale;
-
       }
-
       pos.needsUpdate=true;
       coreGeo.computeVertexNormals();
-
       coreMesh.rotation.y+=.006+smoothLevel*.018;
       coreMesh.rotation.x+=.004;
-
       heartMesh.scale.setScalar(1+smoothLevel*.45);
       heartMat.opacity=.3+smoothLevel*.45;
-
       ring1.rotation.z+=.008+smoothLevel*.02;
       ring2.rotation.z-=.007+smoothLevel*.02;
       ring3.rotation.x+=.006+smoothLevel*.015;
-
       tickGroup.rotation.z-=.003+smoothLevel*.008;
-
       ticks.forEach((tick,i)=>{
-
         tick.scale.y=1+smoothLevel*(
           .5+Math.abs(Math.sin(t*5+i*.45))*1.5
         );
-
       });
-
       particles.rotation.y+=.002+smoothLevel*.008;
       particles.rotation.x-=.001;
-
       glowEl.style.opacity=String(.35+smoothLevel*.45);
-
       renderer.render(scene,camera);
-
     }
-
     animate();
-
   }
-
 } catch(error) {
-
   console.warn("3D orb unavailable:",error);
-
 }
-
 /* RESIZE */
 window.addEventListener("resize",()=>{
-
   if(!orbReady)return;
-
   const w=container.clientWidth;
   const h=container.clientHeight;
-
   camera.aspect=w/h;
   camera.updateProjectionMatrix();
-
   renderer.setSize(w,h);
-
 });
-
 /* INITIAL STATE */
 setState("standby");
-
 </script>
-
 </body>
 </html>
