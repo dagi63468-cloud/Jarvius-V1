@@ -2,5 +2,12 @@
   "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
   "name": "broken-scene-ef26",
   "main": "worker.js",
-  "compatibility_date": "2026-12-30"
+  "compatibility_date": "2026-12-30",
+  "d1_databases": [
+    {
+      "binding": "JARVIS_DB",
+      "database_name": "jarvis-memory",
+      "database_id": "ebaf1e83-4976-4c9a-aa80-92c068687cc7"
+    }
+  ]
 }
