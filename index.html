@@ -1,281 +1,185 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#080808" />
-  <title>J.A.R.V.I.S. — Personal AI Assistant</title>
-  <style>
-    :root {
-      --bg: #080808;
-      --panel: rgba(22, 20, 17, .88);
-      --gold: #e8bd70;
-      --gold-bright: #ffd88b;
-      --muted: #99938a;
-      --line: rgba(213, 169, 91, .28);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; color: #f5f1e9;
-      background:
-        radial-gradient(ellipse at 50% 42%, rgba(140, 91, 26, .13), transparent 43%),
-        radial-gradient(ellipse at 100% 0%, rgba(180, 125, 48, .12), transparent 35%),
-        var(--bg);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      padding: max(22px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
-    }
-    .app { max-width: 520px; margin: 0 auto; }
-    header { display:flex; justify-content:space-between; align-items:center; margin: 12px 0 30px; }
-    .brand { display:flex; align-items:center; gap:12px; }
-    .mark {
-      width:48px;height:48px;border:1px solid var(--line);border-radius:50%;
-      display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;
-      font-size:31px;font-style:italic;box-shadow:0 0 24px rgba(220,170,80,.08);
-    }
-    h1 { font-size:20px; letter-spacing:3px; margin:0; color:var(--gold-bright); }
-    .tag { color:var(--muted);font-size:9px;letter-spacing:1.7px;margin-top:5px; }
-    .online { border:1px solid var(--line);border-radius:30px;padding:10px 13px;color:#e9d7b6;font-size:11px; }
-    .dot { color:#55d88a; margin-right:6px; }
-    .welcome { text-align:center; padding:25px 12px 10px; }
-    .eyebrow { color:var(--gold);font-size:10px;letter-spacing:2.5px; }
-    .welcome h2 { font-size:32px; margin:13px 0 7px; font-weight:600; }
-    .welcome p { margin:0;color:var(--muted);font-size:15px; }
-    .orb-wrap { display:grid;place-items:center;padding:30px 0 34px; }
-    .orb {
-      width:148px;height:148px;border-radius:50%;border:1.5px solid var(--gold);
-      color:var(--gold-bright);background:radial-gradient(circle,#241b0e 0%,#100e0b 60%,#090909 100%);
-      display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 9px rgba(211,164,82,.045),0 0 38px rgba(220,170,80,.17);
-      transition:.2s;
-    }
-    .orb:active { transform:scale(.96); }
-    .orb.listening { animation:pulse 1.3s infinite; box-shadow:0 0 0 12px rgba(255,204,112,.08),0 0 55px rgba(255,190,80,.42); }
-    .mic { font-size:47px;line-height:1; }
-    .orb-label { font-size:9px;letter-spacing:1.5px;margin-top:-28px; }
-    @keyframes pulse { 50% { box-shadow:0 0 0 20px rgba(255,204,112,.04),0 0 65px rgba(255,190,80,.5); } }
-    .section-title { color:var(--gold);font-size:12px;letter-spacing:1.5px;font-weight:650;margin:12px 0 14px; }
-    .grid { display:grid;grid-template-columns:repeat(3,1fr);gap:10px; }
-    .action {
-      min-height:91px;border:1px solid var(--line);border-radius:16px;
-      background:linear-gradient(145deg,rgba(34,30,24,.92),rgba(14,14,13,.96));
-      color:#eee6d8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
-      font-size:11px;cursor:pointer;
-    }
-    .action span:first-child { font-size:25px;color:var(--gold); }
-    .panel { margin-top:23px;border:1px solid var(--line);border-radius:18px;padding:17px;background:var(--panel); }
-    .status { color:#b7b0a4;font-size:12px;line-height:1.9; }
-    .status b { color:#d9bd87;font-weight:500; }
-    .chat { min-height:55px;color:#c9c1b4;font-size:13px;line-height:1.5; }
-    .chat strong { color:var(--gold-bright); }
-    .composer { display:flex;align-items:center;gap:10px;margin-top:20px;padding:7px 8px 7px 16px;border:1px solid #9e783f;border-radius:30px;background:#12110f; }
-    input { min-width:0;flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:14px;padding:10px 0; }
-    input::placeholder { color:#77716a; }
-    .send { width:39px;height:39px;border:1px solid var(--line);border-radius:50%;background:#211a10;color:var(--gold-bright);font-size:20px; }
-    footer { text-align:center;color:#625d54;font-size:9px;letter-spacing:2px;margin:24px 0 5px; }
-    button { -webkit-tap-highlight-color:transparent; }
-    @media (max-width:360px) { body{padding-left:14px;padding-right:14px}.welcome h2{font-size:28px}.orb{width:132px;height:132px} }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>J.A.R.V.I.S. — Personal AI Assistant</title>
+<style>
+:root{--bg:#080808;--panel:rgba(22,20,17,.88);--gold:#e8bd70;--gold-bright:#ffd88b;--muted:#99938a;--line:rgba(213,169,91,.28)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f5f1e9;background:radial-gradient(ellipse at 50% 42%,rgba(140,91,26,.13),transparent 43%),radial-gradient(ellipse at 100% 0%,rgba(180,125,48,.12),transparent 35%),var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:max(22px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+.app{max-width:520px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;margin:12px 0 30px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:48px;height:48px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;font-size:31px;font-style:italic;box-shadow:0 0 24px rgba(220,170,80,.08)}
+h1{font-size:20px;letter-spacing:3px;margin:0;color:var(--gold-bright)}
+.tag{color:var(--muted);font-size:9px;letter-spacing:1.7px;margin-top:5px}
+.online{border:1px solid var(--line);border-radius:30px;padding:10px 13px;color:#e9d7b6;font-size:11px}
+.dot{color:#55d88a;margin-right:6px}
+.welcome{text-align:center;padding:25px 12px 10px}
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:2.5px}
+.welcome h2{font-size:32px;margin:13px 0 7px;font-weight:600}
+.welcome p{margin:0;color:var(--muted);font-size:15px}
+.orb-wrap{display:grid;place-items:center;padding:30px 0 34px}
+.orb{width:148px;height:148px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold-bright);background:radial-gradient(circle,#241b0e 0%,#100e0b 60%,#090909 100%);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 9px rgba(211,164,82,.045),0 0 38px rgba(220,170,80,.17);transition:.2s}
+.orb:active{transform:scale(.96)}
+.orb.listening{animation:pulse 1.3s infinite;box-shadow:0 0 0 12px rgba(255,204,112,.08),0 0 55px rgba(255,190,80,.42)}
+.mic{font-size:47px;line-height:1}
+.orb-label{font-size:9px;letter-spacing:1.5px;margin-top:-28px}
+@keyframes pulse{50%{box-shadow:0 0 0 20px rgba(255,204,112,.04),0 0 65px rgba(255,190,80,.5)}}
+.section-title{color:var(--gold);font-size:12px;letter-spacing:1.5px;font-weight:650;margin:12px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.action{min-height:91px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(34,30,24,.92),rgba(14,14,13,.96));color:#eee6d8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font-size:11px;cursor:pointer}
+.action span:first-child{font-size:25px;color:var(--gold)}
+.panel{margin-top:23px;border:1px solid var(--line);border-radius:18px;padding:17px;background:var(--panel)}
+.status{color:#b7b0a4;font-size:12px;line-height:1.9}
+.status b{color:#d9bd87;font-weight:500}
+.chat{min-height:55px;color:#c9c1b4;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.chat strong{color:var(--gold-bright)}
+.composer{display:flex;align-items:center;gap:10px;margin-top:20px;padding:7px 8px 7px 16px;border:1px solid #9e783f;border-radius:30px;background:#12110f}
+input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:14px;padding:10px 0}
+input::placeholder{color:#77716a}
+.send{width:39px;height:39px;border:1px solid var(--line);border-radius:50%;background:#211a10;color:var(--gold-bright);font-size:20px}
+footer{text-align:center;color:#625d54;font-size:9px;letter-spacing:2px;margin:24px 0 5px}
+button{-webkit-tap-highlight-color:transparent}
+@media(max-width:360px){body{padding-left:14px;padding-right:14px}.welcome h2{font-size:28px}.orb{width:132px;height:132px}}
+</style>
 </head>
 <body>
-  <main class="app">
-    <header>
-      <div class="brand">
-        <div class="mark">J</div>
-        <div><h1>J.A.R.V.I.S.</h1><div class="tag">YOUR INTELLIGENT ASSISTANT</div></div>
-      </div>
-      <div class="online"><span class="dot">●</span>ONLINE</div>
-    </header>
-
-    <section class="welcome">
-      <div class="eyebrow">PERSONAL AI ASSISTANT</div>
-      <h2>Hello, Dagmawi.</h2>
-      <p>How may I assist you today?</p>
-    </section>
-
-    <div class="orb-wrap">
-      <button class="orb" id="micButton" aria-label="Start voice input">
-        <span class="mic">♩</span><span class="orb-label" id="micLabel">TAP TO SPEAK</span>
-      </button>
-    </div>
-
-    <div class="section-title">QUICK ACTIONS</div>
-    <section class="grid">
-      <button class="action" data-action="Search"><span>⌕</span>Search</button>
-      <button class="action" data-action="Music"><span>♫</span>Music</button>
-      <button class="action" data-action="YouTube"><span>▶</span>YouTube</button>
-      <button class="action" data-action="Reminders"><span>◷</span>Reminders</button>
-      <button class="action" data-action="Files"><span>▤</span>Files</button>
-      <button class="action" data-action="Settings"><span>⚙</span>Settings</button>
-    </section>
-
-    <section class="panel">
-      <div class="section-title">ASSISTANT STATUS</div>
-      <div class="status">● <b>Interface ready</b><br>● Voice input available when supported<br>● AI connection not configured yet</div>
-    </section>
-
-    <section class="panel">
-      <div class="section-title">CONVERSATION</div>
-      <div class="chat" id="chat"><strong>J.A.R.V.I.S.:</strong> Hello. I'm ready when you are. Try the microphone or type a message below.</div>
-      <form class="composer" id="commandForm">
-        <input id="commandInput" type="text" placeholder="Ask JARVIS anything..." autocomplete="off" />
-        <button class="send" type="submit" aria-label="Send">➤</button>
-      </form>
-    </section>
-    <footer>J.A.R.V.I.S. • BUILT FOR INTELLIGENCE</footer>
-  </main>
-
-  <script>
-   const API_URL = "https://broken-scene-ef26.dagi63468.workers.dev/chat";
-
-const chat = document.getElementById('chat');
-const input = document.getElementById('commandInput');
-const micButton = document.getElementById('micButton');
-const micLabel = document.getElementById('micLabel');
-
-const history = [];
-
-  const sessionId = localStorage.getItem('jarvis_session') || crypto.randomUUID();
-localStorage.setItem('jarvis_session', sessionId);
-function escapeHtml(value) {
-  return value.replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
+<main class="app">
+<header>
+<div class="brand">
+<div class="mark">J</div>
+<div><h1>J.A.R.V.I.S.</h1><div class="tag">YOUR INTELLIGENT ASSISTANT</div></div>
+</div>
+<div class="online"><span class="dot">●</span>ONLINE</div>
+</header>
+<section class="welcome">
+<div class="eyebrow">PERSONAL AI ASSISTANT</div>
+<h2>Hello, Dagmawi.</h2>
+<p>How may I assist you today?</p>
+</section>
+<div class="orb-wrap">
+<button class="orb" id="micButton" type="button" aria-label="Start voice input">
+<span class="mic">♩</span><span class="orb-label" id="micLabel">TAP TO SPEAK</span>
+</button>
+</div>
+<div class="section-title">QUICK ACTIONS</div>
+<section class="grid">
+<button class="action" type="button" data-action="Search"><span>⌕</span>Search</button>
+<button class="action" type="button" data-action="Music"><span>♫</span>Music</button>
+<button class="action" type="button" data-action="YouTube"><span>▶</span>YouTube</button>
+<button class="action" type="button" data-action="Reminders"><span>◷</span>Reminders</button>
+<button class="action" type="button" data-action="Files"><span>▤</span>Files</button>
+<button class="action" type="button" data-action="Settings"><span>⚙</span>Settings</button>
+</section>
+<section class="panel">
+<div class="section-title">ASSISTANT STATUS</div>
+<div class="status">● <b>Interface ready</b><br>● Voice input available when supported<br>● AI brain connected</div>
+</section>
+<section class="panel">
+<div class="section-title">CONVERSATION</div>
+<div class="chat" id="chat"><strong>J.A.R.V.I.S.:</strong> Hello. I'm ready when you are. Try the microphone or type a message below.</div>
+<form class="composer" id="commandForm">
+<input id="commandInput" type="text" placeholder="Ask JARVIS anything..." autocomplete="off">
+<button class="send" type="submit" aria-label="Send">➤</button>
+</form>
+</section>
+<footer>J.A.R.V.I.S. • BUILT FOR INTELLIGENCE</footer>
+</main>
+<script>
+const API_URL="https://broken-scene-ef26.dagi63468.workers.dev/chat";
+const chat=document.getElementById("chat");
+const input=document.getElementById("commandInput");
+const micButton=document.getElementById("micButton");
+const micLabel=document.getElementById("micLabel");
+const history=[];
+const sessionId=localStorage.getItem("jarvis_session")||crypto.randomUUID();
+localStorage.setItem("jarvis_session",sessionId);
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function displayMessage(role,message){
+const label=role==="user"?"You":"J.A.R.V.I.S.";
+chat.innerHTML+=`<br><strong>${label}:</strong> ${escapeHtml(message)}`;
+chat.scrollTop=chat.scrollHeight;
 }
-
-function displayMessage(role, message) {
-  const label = role === 'user' ? 'You' : 'J.A.R.V.I.S.';
-  chat.innerHTML += `<br><strong>${label}:</strong> ${escapeHtml(message)}`;
-  chat.scrollTop = chat.scrollHeight;
+function speak(text){
+if(!("speechSynthesis" in window))return;
+window.speechSynthesis.cancel();
+const speech=new SpeechSynthesisUtterance(text);
+speech.lang="en-US";
+speech.rate=0.95;
+speech.pitch=0.85;
+speech.volume=1;
+window.speechSynthesis.speak(speech);
 }
-function speak(text) {
-  if (!('speechSynthesis' in window)) {
-    displayMessage('assistant', 'Voice output is not supported.');
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = 'en-US';
-  speech.rate = 0.95;
-  speech.pitch = 0.85;
-  speech.volume = 1;
-
-  window.speechSynthesis.speak(speech);
-}
-
-async function askJarvis(message) {
-  displayMessage('user', message);
-
-  const loading = document.createElement('div');
-  loading.innerHTML = '<br><strong>J.A.R.V.I.S.:</strong> Thinking...';
-  chat.appendChild(loading);
-
-  try {
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-  message: message,
-  history: history.slice(-10),
-  sessionId: sessionId
-})
-    });
-
-    const data = await response.json();
-    loading.remove();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'AI connection failed.');
-    }
-
-    history.push(
-      { role: 'user', content: message },
-      { role: 'assistant', content: data.reply }
-    );
-
-    displayMessage('assistant', data.reply);
-
+async function askJarvis(message){
+displayMessage("user",message);
+const loading=document.createElement("div");
+loading.innerHTML="<br><strong>J.A.R.V.I.S.:</strong> Thinking...";
+chat.appendChild(loading);
+try{
+const response=await fetch(API_URL,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message:message,history:history.slice(-10),sessionId:sessionId})
+});
+const data=await response.json();
+loading.remove();
+if(!response.ok)throw new Error(data.error||"AI connection failed.");
+if(!data.reply)throw new Error("The AI returned an empty response.");
+history.push({role:"user",content:message},{role:"assistant",content:data.reply});
+displayMessage("assistant",data.reply);
 speak(data.reply);
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(data.reply);
-  utterance.lang = 'en-US';
-  utterance.rate = 0.95;
-  utterance.pitch = 0.85;
-  window.speechSynthesis.speak(utterance);
-}, 300);
-  } catch (error) {
-    loading.remove();
-    displayMessage('assistant', 'Connection problem: ' + error.message);
-  }
+}catch(error){
+loading.remove();
+displayMessage("assistant","Connection problem: "+error.message);
 }
-
-document.getElementById('commandForm').addEventListener('submit', e => {
-  e.preventDefault();
-
-  const message = input.value.trim();
-  if (!message) return;
-
-  input.value = '';
-  askJarvis(message);
-});
-
-document.querySelectorAll('[data-action]').forEach(button => {
-  button.addEventListener('click', () => {
-    const action = button.dataset.action;
-
-    if (action === 'Search') {
-      window.open('https://www.google.com', '_blank');
-    } else if (action === 'YouTube') {
-      window.open('https://www.youtube.com', '_blank');
-    } else if (action === 'Music') {
-      window.open('https://music.youtube.com', '_blank');
-    } else {
-      askJarvis('Help me with ' + action);
-    }
-  });
-});
-
-const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
-
-if (SpeechRecognition) {
-  const recognition = new SpeechRecognition();
-
-  recognition.lang = 'en-US';
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-    micButton.classList.add('listening');
-    micLabel.textContent = 'LISTENING...';
-  };
-
-  recognition.onend = () => {
-    micButton.classList.remove('listening');
-    micLabel.textContent = 'TAP TO SPEAK';
-  };
-
-  recognition.onresult = event => {
-    askJarvis(event.results[0][0].transcript);
-  };
-
-  recognition.onerror = () => {
-    micLabel.textContent = 'TRY AGAIN';
-  };
-
-  micButton.addEventListener('click', () => recognition.start());
-
-} else {
-  micButton.addEventListener('click', () => {
-    displayMessage(
-      'assistant',
-      'Voice recognition is not supported in this browser. Please type your message.'
-    );
-  });
 }
-  </script>
+document.getElementById("commandForm").addEventListener("submit",e=>{
+e.preventDefault();
+const message=input.value.trim();
+if(!message)return;
+input.value="";
+askJarvis(message);
+});
+document.querySelectorAll("[data-action]").forEach(button=>{
+button.addEventListener("click",()=>{
+const action=button.dataset.action;
+if(action==="Search")window.open("https://www.google.com","_blank");
+else if(action==="YouTube")window.open("https://www.youtube.com","_blank");
+else if(action==="Music")window.open("https://music.youtube.com","_blank");
+else askJarvis("Help me with "+action);
+});
+});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+const recognition=new SpeechRecognition();
+recognition.lang="en-US";
+recognition.interimResults=false;
+recognition.onstart=()=>{
+micButton.classList.add("listening");
+micLabel.textContent="LISTENING...";
+};
+recognition.onend=()=>{
+micButton.classList.remove("listening");
+micLabel.textContent="TAP TO SPEAK";
+};
+recognition.onresult=event=>{
+askJarvis(event.results[0][0].transcript);
+};
+recognition.onerror=()=>{
+micLabel.textContent="TRY AGAIN";
+};
+micButton.addEventListener("click",()=>{
+try{recognition.start();}
+catch(error){micLabel.textContent="TRY AGAIN";}
+});
+}else{
+micButton.addEventListener("click",()=>{
+displayMessage("assistant","Voice recognition is not supported in this browser. Please type your message.");
+});
+}
+</script>
 </body>
 </html>
