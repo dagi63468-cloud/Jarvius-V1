@@ -43,6 +43,7 @@ input::placeholder{color:#77716a}
 .send{width:39px;height:39px;border:1px solid var(--line);border-radius:50%;background:#211a10;color:var(--gold-bright);font-size:20px}
 footer{text-align:center;color:#625d54;font-size:9px;letter-spacing:2px;margin:24px 0 5px}
 button{-webkit-tap-highlight-color:transparent}
+.test-voice{margin-top:12px;border:1px solid var(--line);border-radius:30px;background:#211a10;color:var(--gold-bright);font-size:11px;padding:10px 15px;cursor:pointer}
 @media(max-width:360px){body{padding-left:14px;padding-right:14px}.welcome h2{font-size:28px}.orb{width:132px;height:132px}}
 </style>
 </head>
@@ -76,7 +77,8 @@ button{-webkit-tap-highlight-color:transparent}
 </section>
 <section class="panel">
 <div class="section-title">ASSISTANT STATUS</div>
-<div class="status">● <b>Interface ready</b><br>● Voice input available when supported<br>● AI brain connected</div>
+<div class="status">● <b>Interface ready</b><br>● Voice input available when supported<br>● AI brain connected<br>● <b id="voiceStatus">Voice: tap Test voice</b></div>
+<button class="test-voice" id="testVoice" type="button">🔊 Test voice</button>
 </section>
 <section class="panel">
 <div class="section-title">CONVERSATION</div>
@@ -116,17 +118,92 @@ const label=role==="user"?"You":"J.A.R.V.I.S.";
 chat.innerHTML+=`<br><strong>${label}:</strong> ${escapeHtml(message)}`;
 chat.scrollTop=chat.scrollHeight;
 }
-function speak(text){
-if(!("speechSynthesis" in window))return;
-window.speechSynthesis.cancel();
-const speech=new SpeechSynthesisUtterance(text);
-speech.lang="en-US";
-speech.rate=0.95;
-speech.pitch=0.85;
-speech.volume=1;
-window.speechSynthesis.speak(speech);
+const voiceStatus=document.getElementById("voiceStatus");
+const synth=window.speechSynthesis;
+const PREFERRED=["aaron","evan","nathan","tom","alex"];
+let voice=null,unlocked=false,queue=[],speechTimer=null,speechRun=0;
+let busy=false,standby=false,awake=false,listening=false,recognition=null,restartTimer=null,quietRounds=0,talking=false;
+
+function pickVoice(){
+if(!synth)return;
+const us=synth.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));
+voice=null;
+for(const name of PREFERRED){
+const found=us.filter(v=>v.name.toLowerCase().split(/[ (]/)[0]===name);
+if(found.length){voice=found.find(v=>/premium|enhanced/i.test(v.name))||found[0];break;}
+}
+if(!voice)voice=us.find(v=>v.name.startsWith("Samantha"))||us.find(v=>v.default)||null;
+}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice;}
+
+function unlockSpeech(){
+if(!synth||unlocked)return;
+const silent=new SpeechSynthesisUtterance(" ");
+silent.volume=0;
+synth.speak(silent);
+unlocked=true;
+}
+function cleanForSpeech(text){
+return String(text)
+.replace(/```[\s\S]*?```/g," The code is on the screen. ")
+.replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
+.replace(/https?:\/\/\S+/g," link ")
+.replace(/J\.A\.R\.V\.I\.S\.?/gi,"Jarvis")
+.replace(/[*_#`>|~]/g," ")
+.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"")
+.replace(/\s+/g," ").trim();
+}
+function stopSpeaking(){
+talking=false;
+speechRun++;
+clearTimeout(speechTimer);
+if(synth&&(synth.speaking||synth.pending))synth.cancel();
+}
+function speak(text,done){
+const finish=()=>{if(done)done();};
+const clean=cleanForSpeech(text);
+if(!synth||!clean){
+if(!synth)voiceStatus.textContent="Voice output not supported in this browser";
+finish();return;
+}
+stopSpeaking();
+const run=speechRun;
+pickVoice();
+const parts=clean.match(/[^.!?]+[.!?]*\s*/g)||[clean];
+let ended=false;
+const end=()=>{if(ended||run!==speechRun)return;ended=true;talking=false;clearTimeout(speechTimer);finish();};
+queue=parts.map((part,i)=>{
+const u=new SpeechSynthesisUtterance(part);
+u.lang="en-US";
+if(voice)u.voice=voice;
+u.rate=0.95;
+u.pitch=0.85;
+u.volume=1;
+u.onstart=()=>{if(run===speechRun)voiceStatus.textContent="Speaking"+(voice?" ("+voice.name+")":"");};
+u.onend=()=>{if(i===parts.length-1)end();};
+u.onerror=e=>{
+if(run!==speechRun)return;
+voiceStatus.textContent="Voice error: "+e.error;
+end();
+};
+return u;
+});
+talking=true;
+synth.resume();
+queue.forEach(u=>synth.speak(u));
+speechTimer=setTimeout(end,5000+clean.length*120);
+}
+function finishTurn(){
+busy=false;
+if(standby)scheduleListen(600);
+else setMic();
 }
 async function askJarvis(message){
+if(busy)return;
+busy=true;
+stopSpeaking();
+stopListening();
+setMic();
 displayMessage("user",message);
 const loading=document.createElement("div");
 loading.innerHTML="<br><strong>J.A.R.V.I.S.:</strong> Thinking...";
@@ -143,21 +220,24 @@ if(!response.ok)throw new Error(data.error||"AI connection failed.");
 if(!data.reply)throw new Error("The AI returned an empty response.");
 history.push({role:"user",content:message},{role:"assistant",content:data.reply});
 displayMessage("assistant",data.reply);
-speak(data.reply);
+speak(data.reply,finishTurn);
 }catch(error){
 loading.remove();
 displayMessage("assistant","Connection problem: "+error.message);
+finishTurn();
 }
 }
 document.getElementById("commandForm").addEventListener("submit",e=>{
 e.preventDefault();
+unlockSpeech();
 const message=input.value.trim();
-if(!message)return;
+if(!message||busy)return;
 input.value="";
 askJarvis(message);
 });
 document.querySelectorAll("[data-action]").forEach(button=>{
 button.addEventListener("click",()=>{
+unlockSpeech();
 const action=button.dataset.action;
 if(action==="Search")window.open("https://www.google.com","_blank");
 else if(action==="YouTube")window.open("https://www.youtube.com","_blank");
@@ -166,33 +246,106 @@ else askJarvis("Help me with "+action);
 });
 });
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SpeechRecognition){
-const recognition=new SpeechRecognition();
-recognition.lang="en-US";
-recognition.interimResults=false;
-recognition.onstart=()=>{
-micButton.classList.add("listening");
-micLabel.textContent="LISTENING...";
-};
-recognition.onend=()=>{
-micButton.classList.remove("listening");
-micLabel.textContent="TAP TO SPEAK";
-};
-recognition.onresult=event=>{
-askJarvis(event.results[0][0].transcript);
-};
-recognition.onerror=()=>{
-micLabel.textContent="TRY AGAIN";
-};
-micButton.addEventListener("click",()=>{
-try{recognition.start();}
-catch(error){micLabel.textContent="TRY AGAIN";}
-});
-}else{
-micButton.addEventListener("click",()=>{
-displayMessage("assistant","Voice recognition is not supported in this browser. Please type your message.");
-});
+const WAKE=/\b(?:wake up|hey|okay|ok)[,.!]?\s+(?:jarvis|jarvas|travis|service)\b[,.!?]*/i;
+
+function setMic(){
+micButton.classList.toggle("listening",listening);
+if(busy)micLabel.textContent="ONE MOMENT...";
+else if(!standby)micLabel.textContent="TAP TO SPEAK";
+else micLabel.textContent=awake?"LISTENING...":"SAY WAKE UP";
 }
+function stopListening(){
+clearTimeout(restartTimer);
+if(recognition&&listening){
+const old=recognition;
+recognition=null;
+listening=false;
+old.abort();
+}
+}
+function turnOff(label){
+standby=false;
+awake=false;
+stopListening();
+setMic();
+if(label)micLabel.textContent=label;
+}
+function scheduleListen(delay){
+clearTimeout(restartTimer);
+restartTimer=setTimeout(listen,delay);
+}
+function listen(){
+if(!standby||busy||listening)return;
+const current=new SpeechRecognition();
+recognition=current;
+current.lang="en-US";
+current.interimResults=false;
+current.onresult=event=>{
+if(current!==recognition)return;
+quietRounds=0;
+heard(event.results[0][0].transcript);
+};
+current.onerror=event=>{
+if(current!==recognition||event.error==="no-speech"||event.error==="aborted")return;
+voiceStatus.textContent="Mic error: "+event.error;
+turnOff("TAP AGAIN");
+};
+current.onend=()=>{
+if(current!==recognition)return;
+listening=false;
+setMic();
+if(!standby||busy)return;
+if(++quietRounds>20)turnOff("TAP TO SPEAK");
+else scheduleListen(400);
+};
+try{
+current.start();
+listening=true;
+setMic();
+}catch(error){turnOff("TAP AGAIN");}
+}
+function heard(text){
+const match=text.match(WAKE);
+if(match){
+const rest=text.slice(match.index+match[0].length).trim();
+awake=false;
+if(rest){askJarvis(rest);return;}
+busy=true;
+stopListening();
+setMic();
+displayMessage("assistant","At your service.");
+speak("At your service.",()=>{awake=true;finishTurn();});
+}else if(awake){
+awake=false;
+askJarvis(text);
+}
+}
+
+micButton.addEventListener("click",()=>{
+unlockSpeech();
+if(!SpeechRecognition){
+displayMessage("assistant","Voice recognition is not supported in this browser. Please type your message.");
+return;
+}
+if(talking){stopSpeaking();busy=false;turnOff();return;}
+if(standby){turnOff();return;}
+if(busy)return;
+standby=true;
+awake=true;
+quietRounds=0;
+listen();
+});
+document.getElementById("testVoice").addEventListener("click",()=>{
+if(busy)return;
+unlocked=true;
+stopListening();
+speak("Voice systems online. At your service.",()=>{if(standby)scheduleListen(600);});
+});
+document.addEventListener("visibilitychange",()=>{
+if(!document.hidden)return;
+if(talking){stopSpeaking();busy=false;}
+turnOff();
+});
 </script>
 </body>
 </html>
