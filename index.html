@@ -500,7 +500,6 @@ let busy=false;
 let standby=false;
 let awake=false;
 let listening=false;
-let recognition=null;
 let restartTimer=null;
 let quietRounds=0;
 let talking=false;
@@ -748,117 +747,175 @@ voiceSelect.addEventListener("change",()=>{
   turnOff();
   speak("Hello, I am Arthur. This is how I sound.",()=>setMic());
 });
-/* MICROPHONE CONTROL */
-const SpeechRecognition=
-  window.SpeechRecognition||window.webkitSpeechRecognition;
+/* MICROPHONE CONTROL: mic stays open, Whisper turns speech into text */
+const STT_URL=API_URL.replace(/\/chat$/,"/stt");
 const WAKE=/\b(?:wake up|hey|okay|ok)[,.!]?\s+(?:arthur|archer|author)\b[,.!?]*/i;
-const PAUSE_MS=1800;
-let heardText="";
-let silenceTimer=null;
-let guardTimer=null;
+const PAUSE_MS=1500;
+const MAX_MS=25000;
+const IDLE_MS=180000;
+let stream=null;
+let audioContext=null;
+let analyser=null;
+let samples=null;
+let recorder=null;
+let chunks=[];
+let meter=null;
+let noise=.005;
+let loudCount=0;
+let voiced=false;
+let lastVoice=0;
+let startedAt=0;
+let idleSince=0;
+let turn=0;
+
+async function openMic() {
+  const id=turn;
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!audioContext)audioContext=new AudioCtx();
+  audioContext.resume();
+  const media=await navigator.mediaDevices.getUserMedia({
+    audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}
+  });
+  if(id!==turn||!standby) {
+    media.getTracks().forEach(track=>track.stop());
+    return;
+  }
+  stream=media;
+  analyser=audioContext.createAnalyser();
+  analyser.fftSize=1024;
+  samples=new Float32Array(analyser.fftSize);
+  audioContext.createMediaStreamSource(stream).connect(analyser);
+  stream.getAudioTracks()[0].onended=()=>turnOff("TAP MIC TO SPEAK");
+  clearInterval(meter);
+  meter=setInterval(checkSound,100);
+}
+function closeMic() {
+  clearInterval(meter);
+  if(stream) {
+    stream.getTracks().forEach(track=>{ track.onended=null; track.stop(); });
+    stream=null;
+  }
+}
 function stopListening() {
   clearTimeout(restartTimer);
-  clearTimeout(silenceTimer);
-  clearTimeout(guardTimer);
   restartTimer=null;
-  if(recognition) {
-    const old=recognition;
-    recognition=null;
-    listening=false;
-    try {
-      old.abort();
-    } catch(error) {}
-  } else {
-    listening=false;
+  if(recorder) {
+    const old=recorder;
+    recorder=null;
+    old.onstop=null;
+    old.ondataavailable=null;
+    if(old.state!=="inactive")old.stop();
   }
+  if(stream)stream.getAudioTracks()[0].enabled=false;
+  listening=false;
   micButton.classList.remove("listening");
 }
 function turnOff(label) {
+  turn++;
   standby=false;
   awake=false;
   stopListening();
+  closeMic();
   setMic();
   if(label)orbCaption.textContent=label;
 }
 function scheduleListen(delay) {
   clearTimeout(restartTimer);
   if(!standby)return;
-  restartTimer=setTimeout(()=>{
-    restartTimer=null;
-    listen();
-  },delay);
+  restartTimer=setTimeout(listen,delay);
 }
-function joinResults(results) {
-  let text="";
-  for(let i=0;i<results.length;i++) {
-    const part=results[i][0].transcript.trim();
-    if(!part)continue;
-    if(text&&part.toLowerCase().startsWith(text.toLowerCase()))text=part;
-    else text=(text+" "+part).trim();
-  }
-  return text;
-}
-/* Send only after you stop talking */
-function commit() {
-  const text=heardText;
-  heardText="";
-  stopListening();
-  setMic();
-  quietRounds=0;
-  heard(text);
-  if(standby&&!busy)scheduleListen(400);
+function startRecorder() {
+  chunks=[];
+  voiced=false;
+  loudCount=0;
+  startedAt=Date.now();
+  const current=new MediaRecorder(stream);
+  recorder=current;
+  current.ondataavailable=event=>{ if(event.data.size)chunks.push(event.data); };
+  current.start();
 }
 function listen() {
-  if(!standby||busy||listening||!SpeechRecognition)return;
-  const current=new SpeechRecognition();
-  recognition=current;
-  heardText="";
-  current.lang="en-US";
-  current.interimResults=true;
-  current.continuous=true;
-  current.maxAlternatives=1;
-  /* If iPhone silently blocks the mic, ask for a tap */
-  function guard(ms) {
-    clearTimeout(guardTimer);
-    guardTimer=setTimeout(()=>{
-      if(current===recognition&&!heardText)turnOff("TAP MIC TO SPEAK");
-    },ms);
-  }
-  current.onstart=()=>{ if(current===recognition)guard(12000); };
-  current.onresult=event=>{
-    if(current!==recognition)return;
-    heardText=joinResults(event.results);
-    clearTimeout(guardTimer);
-    clearTimeout(silenceTimer);
-    silenceTimer=setTimeout(commit,PAUSE_MS);
-  };
-  current.onerror=event=>{
-    if(current!==recognition)return;
-    if(event.error==="no-speech"||event.error==="aborted")return;
-    if(heardText)return;
-    turnOff("TAP MIC TO SPEAK");
-    voiceNote.textContent="Mic: "+event.error;
-  };
-  current.onend=()=>{
-    if(current!==recognition)return;
-    if(heardText) { commit(); return; }
-    clearTimeout(guardTimer);
-    recognition=null;
-    listening=false;
-    setMic();
-    if(!standby||busy)return;
-    quietRounds++;
-    if(quietRounds>=3)turnOff("TAP MIC TO SPEAK");
-    else scheduleListen(600);
-  };
+  if(!standby||busy||listening||!stream)return;
   try {
-    current.start();
+    stream.getAudioTracks()[0].enabled=true;
+    audioContext.resume();
+    startRecorder();
     listening=true;
+    idleSince=Date.now();
     setMic();
-    guard(5000);
   } catch(error) {
     turnOff("TAP MIC TO SPEAK");
+    voiceNote.textContent="Mic: "+error.message;
   }
+}
+function checkSound() {
+  if(!listening||!recorder)return;
+  if(audioContext.state!=="running")audioContext.resume();
+  analyser.getFloatTimeDomainData(samples);
+  let sum=0;
+  for(let i=0;i<samples.length;i++)sum+=samples[i]*samples[i];
+  const level=Math.sqrt(sum/samples.length);
+  const now=Date.now();
+  if(level>Math.max(.015,noise*3)) {
+    loudCount++;
+    if(loudCount>=3)voiced=true;
+    lastVoice=now;
+  } else {
+    loudCount=0;
+    noise=noise*.95+level*.05;
+  }
+  if(voiced) {
+    if(now-lastVoice>=PAUSE_MS||now-startedAt>=MAX_MS)sendRecording();
+  } else if(now-idleSince>=IDLE_MS) {
+    turnOff("TAP MIC TO SPEAK");
+  } else if(now-startedAt>=8000&&!loudCount) {
+    stopListening();
+    stream.getAudioTracks()[0].enabled=true;
+    startRecorder();
+    listening=true;
+    micButton.classList.add("listening");
+  }
+}
+function sendRecording() {
+  const current=recorder;
+  const id=turn;
+  busy=true;
+  listening=false;
+  recorder=null;
+  setMic();
+  current.onstop=async()=>{
+    const blob=new Blob(chunks,{type:current.mimeType||"audio/mp4"});
+    let text="";
+    let problem="";
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),20000);
+    try {
+      const response=await fetch(STT_URL,{
+        method:"POST",
+        headers:{"Content-Type":blob.type},
+        body:blob,
+        signal:controller.signal
+      });
+      const data=await response.json();
+      if(typeof data.text!=="string")throw new Error(data.error||"Worker not updated yet.");
+      text=data.text.trim();
+    } catch(error) {
+      problem=error.message;
+    }
+    clearTimeout(timeout);
+    if(id!==turn)return;
+    busy=false;
+    if(problem) {
+      turnOff("TAP MIC TO TRY AGAIN");
+      voiceNote.textContent="Mic: "+problem;
+      return;
+    }
+    stopListening();
+    heard(text);
+    if(standby&&!busy)scheduleListen(100);
+  };
+  current.stop();
+  stream.getAudioTracks()[0].enabled=false;
 }
 /* AI CONNECTION — PRESERVED */
 function finishTurn() {
@@ -962,37 +1019,39 @@ function heard(text) {
   }
 }
 /* MIC BUTTON */
-micButton.addEventListener("click",()=>{
+micButton.addEventListener("click",async()=>{
   unlockAudio();
-  if(!SpeechRecognition) {
-    displayMessage(
-      "assistant",
-      "Voice recognition is not supported here. Please type your message."
-    );
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder) {
+    displayMessage("assistant","Voice input is not supported here. Please type your message.");
     return;
   }
   if(talking) {
     stopSpeaking();
-    stopListening();
     busy=false;
+    if(standby) { setMic(); listen(); return; }
   } else if(standby) {
-    if(heardText) { commit(); return; }
+    if(voiced&&recorder) { sendRecording(); return; }
+    busy=false;
     turnOff();
     return;
   }
   if(busy)return;
   standby=true;
   awake=true;
-  quietRounds=0;
-  listen();
+  turn++;
+  try {
+    await openMic();
+    listen();
+  } catch(error) {
+    turnOff("MICROPHONE BLOCKED");
+    voiceNote.textContent="Mic: "+error.name;
+  }
 });
 /* BACKGROUND CONTROL */
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden)return;
-  if(talking) {
-    stopSpeaking();
-    busy=false;
-  }
+  if(talking)stopSpeaking();
+  busy=false;
   turnOff();
 });
 /* THREE.JS ORB */

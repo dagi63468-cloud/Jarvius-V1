@@ -45,6 +45,53 @@ export default {
       });
     }
     const url = new URL(request.url);
+    if (url.pathname === "/stt") {
+      if (request.method !== "POST") {
+        return json({ error: "Use POST." }, 405);
+      }
+      if (!env.GROQ_API_KEY) {
+        return json({ error: "Speech connection is missing." }, 500);
+      }
+      try {
+        const audio = await request.arrayBuffer();
+        if (!audio.byteLength || audio.byteLength > 5000000) {
+          return json({ error: "Recording is empty or too long." }, 400);
+        }
+        const type = request.headers.get("Content-Type") || "audio/mp4";
+        const ext = type.includes("webm") ? "webm" : type.includes("ogg") ? "ogg" : "mp4";
+        const form = new FormData();
+        form.append("file", new Blob([audio], { type }), "speech." + ext);
+        form.append("model", "whisper-large-v3-turbo");
+        form.append("language", "en");
+        form.append("response_format", "verbose_json");
+        const response = await fetch(
+          "https://api.groq.com/openai/v1/audio/transcriptions",
+          {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}` },
+            body: form
+          }
+        );
+        const result = await response.json();
+        if (!response.ok) {
+          return json({
+            error: response.status === 429
+              ? "Free voice limit reached. Please type for now."
+              : result.error?.message || "Speech service error."
+          }, response.status);
+        }
+        // Drop background noise that Whisper guesses words for
+        const text = Array.isArray(result.segments)
+          ? result.segments
+              .filter(part => !(part.no_speech_prob > 0.6))
+              .map(part => part.text)
+              .join("")
+          : result.text || "";
+        return json({ text: text.trim() });
+      } catch (error) {
+        return json({ error: "Could not understand the recording." }, 502);
+      }
+    }
     if (url.pathname === "/tts") {
       if (request.method !== "POST") {
         return json({ error: "Use POST." }, 405);
