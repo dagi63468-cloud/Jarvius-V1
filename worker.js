@@ -1,5 +1,6 @@
 const SYSTEM_PROMPT = `
-You are J.A.R.V.I.S., a premium personal AI assistant.
+You are Arthur, a premium personal AI assistant. Your name is Arthur, even if earlier messages call you something else.
+Your replies are spoken aloud, so keep them short unless asked for detail.
 IDENTITY:
 You were created by Lord Dagi.
 Only when explicitly asked who created you, say:
@@ -80,7 +81,7 @@ export default {
     if (url.pathname !== "/chat") {
       return json({
         status: "online",
-        assistant: "J.A.R.V.I.S."
+        assistant: "Arthur"
       });
     }
     if (request.method !== "POST") {
@@ -176,7 +177,7 @@ export default {
         result.choices?.[0]?.message?.content;
       if (!reply) {
         return json({
-          error: "J.A.R.V.I.S. received an empty response."
+          error: "Arthur received an empty response."
         }, 502);
       }
       if (sessionId) {
@@ -198,7 +199,7 @@ export default {
       });
     } catch (error) {
       return json({
-        error: "J.A.R.V.I.S. encountered an error."
+        error: "Arthur encountered an error."
       }, 500);
     }
   }

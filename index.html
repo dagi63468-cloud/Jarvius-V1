@@ -354,6 +354,7 @@ button,input { font:inherit; }
   <div id="canvas-container"></div>
   <main class="middle">
     <div class="orb-caption" id="orbCaption">YOUR ASSISTANT IS READY</div>
+    <div id="voiceNote" style="font-size:10px;opacity:.65;margin-top:6px;text-align:center"></div>
   </main>
   <div class="conversation" id="chat" aria-live="polite"></div>
   <div class="quick-panel" id="quickPanel">
@@ -378,6 +379,15 @@ button,input { font:inherit; }
 <button class="quick-item" id="openThemes" type="button">
   <span>🎨</span>Colours
 </button>
+<select class="quick-item" id="voiceSelect" aria-label="Voice" style="grid-column:1/-1;font-size:14px;text-align:center">
+  <option value="zeus">Voice: Zeus</option>
+  <option value="orion">Voice: Orion</option>
+  <option value="arcas">Voice: Arcas</option>
+  <option value="orpheus">Voice: Orpheus</option>
+  <option value="perseus">Voice: Perseus</option>
+  <option value="angus">Voice: Angus</option>
+  <option value="helios">Voice: Helios</option>
+</select>
   </div>
   <div class="theme-panel" id="themePanel">
     <div class="theme-title">CHOOSE ARTHUR'S COLOUR</div>
@@ -605,20 +615,33 @@ composer.addEventListener("submit",event=>{
   composer.classList.remove("visible");
   askJarvis(message);
 });
-/* CLOUD VOICE — ZEUS ONLY */
+/* VOICE: CLOUD, WITH IPHONE BACKUP */
 const player=new Audio();
 player.volume=1;
 const SILENCE="data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+const synth=window.speechSynthesis;
+const voiceSelect=document.getElementById("voiceSelect");
+const voiceNote=document.getElementById("voiceNote");
 let playerReady=false;
+let synthReady=false;
 let playerUrl=null;
 let speechRun=0;
+let speechTimer=null;
+let localSpeech=null;
+try { voiceSelect.value=localStorage.getItem("arthur_voice")||"zeus"; } catch(error) {}
+if(!voiceSelect.value)voiceSelect.value="zeus";
 function unlockAudio() {
-  if(playerReady)return;
-  playerReady=true;
-  player.src=SILENCE;
-  player.play().catch(()=>{
-    playerReady=false;
-  });
+  if(!playerReady) {
+    playerReady=true;
+    player.src=SILENCE;
+    player.play().catch(()=>{ playerReady=false; });
+  }
+  if(synth&&!synthReady) {
+    synthReady=true;
+    const quiet=new SpeechSynthesisUtterance(" ");
+    quiet.volume=0;
+    synth.speak(quiet);
+  }
 }
 function cleanForSpeech(text) {
   return String(text)
@@ -633,92 +656,110 @@ function cleanForSpeech(text) {
 function stopSpeaking() {
   talking=false;
   speechRun++;
+  clearTimeout(speechTimer);
   player.onended=null;
   player.onerror=null;
-  player.pause();
-  try {
-    player.currentTime=0;
-  } catch(error) {}
+  if(player.src!==SILENCE)player.pause();
+  if(synth&&(synth.speaking||synth.pending))synth.cancel();
 }
-/* ZEUS-ONLY SPEAKING SYSTEM */
 async function speak(text,done) {
-  const clean=cleanForSpeech(text);
+  let clean=cleanForSpeech(text);
   if(!clean) {
     if(done)done();
     return;
   }
+  if(clean.length>1200) {
+    clean=clean.slice(0,1100)+". The rest is on the screen.";
+  }
   stopSpeaking();
   const run=speechRun;
+  const chosen=voiceSelect.value;
   talking=true;
   setState("speaking");
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),20000);
+  voiceNote.textContent="Preparing voice...";
   let finished=false;
+  let usingBackup=false;
   function finish() {
     if(finished||run!==speechRun)return;
     finished=true;
     talking=false;
-    player.onended=null;
-    player.onerror=null;
-    if(done)done();
-  }
-  function voiceFailed() {
-    if(finished||run!==speechRun)return;
-    finished=true;
-    talking=false;
+    clearTimeout(speechTimer);
     player.onended=null;
     player.onerror=null;
     player.pause();
-    displayMessage(
-      "assistant",
-      "I couldn't connect to Zeus voice. Please check the connection and try again."
-    );
     if(done)done();
   }
+  /* Arthur can never stay stuck: move on even if iPhone sends no "finished" */
+  function limit() {
+    clearTimeout(speechTimer);
+    speechTimer=setTimeout(finish,6000+clean.length*110);
+  }
+  function backup(reason) {
+    if(finished||usingBackup||run!==speechRun)return;
+    usingBackup=true;
+    player.onended=null;
+    player.onerror=null;
+    player.pause();
+    voiceNote.textContent="iPhone voice ("+reason+")";
+    if(!synth) { finish(); return; }
+    localSpeech=new SpeechSynthesisUtterance(clean);
+    localSpeech.lang="en-US";
+    localSpeech.onend=finish;
+    localSpeech.onerror=finish;
+    limit();
+    synth.speak(localSpeech);
+  }
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
   try {
     const response=await fetch(TTS_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        text:clean,
-        speaker:"zeus"
-      }),
+      body:JSON.stringify({text:clean,speaker:chosen}),
       signal:controller.signal
     });
-    if(!response.ok) {
-      throw new Error("Zeus voice request failed.");
-    }
     const type=response.headers.get("Content-Type")||"";
-    if(!type.toLowerCase().startsWith("audio")) {
-      throw new Error("The server did not return audio.");
+    if(!response.ok||!type.toLowerCase().startsWith("audio")) {
+      const data=await response.json().catch(()=>({}));
+      throw new Error(data.error||"cloud voice failed");
     }
     const blob=await response.blob();
-    if(!blob.size) {
-      throw new Error("Empty audio response.");
-    }
-    if(run!==speechRun||finished)return;
-    clearTimeout(timeout);
-    if(playerUrl) {
-      URL.revokeObjectURL(playerUrl);
-      playerUrl=null;
-    }
+    if(!blob.size)throw new Error("empty audio");
+    if(run!==speechRun)return;
+    if(playerUrl)URL.revokeObjectURL(playerUrl);
     playerUrl=URL.createObjectURL(blob);
     player.src=playerUrl;
-    player.volume=1;
     player.onended=finish;
-    player.onerror=voiceFailed;
+    player.onerror=()=>backup("audio could not play");
+    limit();
     await player.play();
+    if(run===speechRun&&!usingBackup)voiceNote.textContent="Voice: "+chosen;
   } catch(error) {
+    backup(error.message);
+  } finally {
     clearTimeout(timeout);
-    voiceFailed();
   }
 }
+voiceSelect.addEventListener("click",unlockAudio);
+voiceSelect.addEventListener("change",()=>{
+  try { localStorage.setItem("arthur_voice",voiceSelect.value); } catch(error) {}
+  if(busy)return;
+  quickPanel.classList.remove("visible");
+  turnOff();
+  speak("Hello, I am Arthur. This is how I sound.",()=>setMic());
+});
 /* MICROPHONE CONTROL */
 const SpeechRecognition=
   window.SpeechRecognition||window.webkitSpeechRecognition;
-const WAKE=/\b(?:wake up|hey|okay|ok)[,.!]?\s+(?:arthur|jarvis|jarvas|travis)\b[,.!?]*/i;
+const WAKE=/\b(?:wake up|hey|okay|ok)[,.!]?\s+(?:arthur|archer|author)\b[,.!?]*/i;
+const PAUSE_MS=1800;
+let heardText="";
+let silenceTimer=null;
+let guardTimer=null;
 function stopListening() {
   clearTimeout(restartTimer);
+  clearTimeout(silenceTimer);
+  clearTimeout(guardTimer);
   restartTimer=null;
   if(recognition) {
     const old=recognition;
@@ -747,51 +788,76 @@ function scheduleListen(delay) {
     listen();
   },delay);
 }
+function joinResults(results) {
+  let text="";
+  for(let i=0;i<results.length;i++) {
+    const part=results[i][0].transcript.trim();
+    if(!part)continue;
+    if(text&&part.toLowerCase().startsWith(text.toLowerCase()))text=part;
+    else text=(text+" "+part).trim();
+  }
+  return text;
+}
+/* Send only after you stop talking */
+function commit() {
+  const text=heardText;
+  heardText="";
+  stopListening();
+  setMic();
+  quietRounds=0;
+  heard(text);
+  if(standby&&!busy)scheduleListen(400);
+}
 function listen() {
   if(!standby||busy||listening||!SpeechRecognition)return;
   const current=new SpeechRecognition();
   recognition=current;
+  heardText="";
   current.lang="en-US";
-  current.interimResults=false;
-  current.continuous=false;
+  current.interimResults=true;
+  current.continuous=true;
   current.maxAlternatives=1;
+  /* If iPhone silently blocks the mic, ask for a tap */
+  function guard(ms) {
+    clearTimeout(guardTimer);
+    guardTimer=setTimeout(()=>{
+      if(current===recognition&&!heardText)turnOff("TAP MIC TO SPEAK");
+    },ms);
+  }
+  current.onstart=()=>{ if(current===recognition)guard(12000); };
   current.onresult=event=>{
     if(current!==recognition)return;
-    quietRounds=0;
-    const result=event.results[0];
-    if(result&&result[0]) {
-      heard(result[0].transcript.trim());
-    }
+    heardText=joinResults(event.results);
+    clearTimeout(guardTimer);
+    clearTimeout(silenceTimer);
+    silenceTimer=setTimeout(commit,PAUSE_MS);
   };
   current.onerror=event=>{
     if(current!==recognition)return;
-    if(
-      event.error==="no-speech"||
-      event.error==="aborted"
-    )return;
-    turnOff("MICROPHONE ERROR");
+    if(event.error==="no-speech"||event.error==="aborted")return;
+    if(heardText)return;
+    turnOff("TAP MIC TO SPEAK");
+    voiceNote.textContent="Mic: "+event.error;
   };
   current.onend=()=>{
     if(current!==recognition)return;
+    if(heardText) { commit(); return; }
+    clearTimeout(guardTimer);
     recognition=null;
     listening=false;
     setMic();
     if(!standby||busy)return;
     quietRounds++;
-    if(quietRounds>=60) {
-      turnOff("TAP TO SPEAK");
-    } else {
-      scheduleListen(800);
-    }
+    if(quietRounds>=3)turnOff("TAP MIC TO SPEAK");
+    else scheduleListen(600);
   };
   try {
     current.start();
     listening=true;
     setMic();
+    guard(5000);
   } catch(error) {
-    recognition=null;
-    listening=false;
-    turnOff("TAP AGAIN");
+    turnOff("TAP MIC TO SPEAK");
   }
 }
 /* AI CONNECTION — PRESERVED */
@@ -801,7 +867,7 @@ function finishTurn() {
     /* KEEP ARTHUR READY FOR THE NEXT COMMAND */
     awake=true;
     setMic();
-    scheduleListen(1000);
+    scheduleListen(700);
   } else {
     setMic();
   }
@@ -817,8 +883,11 @@ async function askJarvis(message) {
   loading.className="message assistant";
   loading.innerHTML="<strong>ARTHUR</strong><span>Thinking...</span>";
   chat.appendChild(loading);
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),30000);
   try {
     const response=await fetch(API_URL,{
+      signal:controller.signal,
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
@@ -828,6 +897,7 @@ async function askJarvis(message) {
       })
     });
     const data=await response.json();
+    clearTimeout(timeout);
     loading.remove();
     if(!response.ok) {
       throw new Error(data.error||"AI connection failed.");
@@ -903,11 +973,10 @@ micButton.addEventListener("click",()=>{
   }
   if(talking) {
     stopSpeaking();
+    stopListening();
     busy=false;
-    turnOff();
-    return;
-  }
-  if(standby) {
+  } else if(standby) {
+    if(heardText) { commit(); return; }
     turnOff();
     return;
   }
