@@ -1,6 +1,6 @@
 const SYSTEM_PROMPT = `
 You are Arthur, a premium personal AI assistant. Your name is Arthur, even if earlier messages call you something else.
-Your replies are spoken aloud, so keep them short unless asked for detail.
+Your replies are spoken aloud, so use one to three short sentences unless asked for detail.
 IDENTITY:
 You were created by Lord Dagi.
 Only when explicitly asked who created you, say:
@@ -25,7 +25,7 @@ CAPABILITIES:
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type"
+  "Access-Control-Allow-Headers": "Content-Type, X-Passcode"
 };
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -45,6 +45,16 @@ export default {
       });
     }
     const url = new URL(request.url);
+    // Everything that uses the AI or your data needs the passcode
+    if (["/chat", "/stt", "/tts"].includes(url.pathname)) {
+      if (!env.APP_PASSCODE) {
+        return json({ error: "Passcode is not set in Cloudflare." }, 500);
+      }
+      const given = request.headers.get("X-Passcode") || "";
+      if (given !== encodeURIComponent(env.APP_PASSCODE.trim())) {
+        return json({ error: "Wrong passcode." }, 401);
+      }
+    }
     if (url.pathname === "/stt") {
       if (request.method !== "POST") {
         return json({ error: "Use POST." }, 405);
@@ -210,6 +220,7 @@ export default {
             model: "openai/gpt-oss-120b",
             messages,
             temperature: 0.7,
+            reasoning_effort: "low",
             max_completion_tokens: 900
           })
         }

@@ -608,12 +608,35 @@ document.getElementById("talkButton").addEventListener("click",()=>{
 composer.addEventListener("submit",event=>{
   event.preventDefault();
   unlockAudio();
+  if(!hasPasscode())return;
   const message=input.value.trim();
   if(!message||busy)return;
   input.value="";
   composer.classList.remove("visible");
   askJarvis(message);
 });
+/* PASSCODE: saved only on this phone, never in the code */
+let passcode="";
+try { passcode=localStorage.getItem("arthur_passcode")||""; } catch(error) {}
+function askPasscode() {
+  const entered=(window.prompt("Enter Arthur's passcode")||"").trim();
+  if(!entered)return;
+  passcode=entered;
+  try { localStorage.setItem("arthur_passcode",entered); } catch(error) {}
+}
+function hasPasscode() {
+  if(passcode)return true;
+  askPasscode();
+  if(passcode)voiceNote.textContent="Passcode saved. Tap again.";
+  return false;
+}
+function forgetPasscode() {
+  passcode="";
+  try { localStorage.removeItem("arthur_passcode"); } catch(error) {}
+}
+function authHeaders(type) {
+  return {"Content-Type":type,"X-Passcode":encodeURIComponent(passcode)};
+}
 /* VOICE: CLOUD, WITH IPHONE BACKUP */
 const player=new Audio();
 player.volume=1;
@@ -693,28 +716,18 @@ async function speak(text,done) {
     clearTimeout(speechTimer);
     speechTimer=setTimeout(finish,6000+clean.length*110);
   }
-  function backup(reason) {
-    if(finished||usingBackup||run!==speechRun)return;
-    usingBackup=true;
-    player.onended=null;
-    player.onerror=null;
-    player.pause();
-    voiceNote.textContent="iPhone voice ("+reason+")";
-    if(!synth) { finish(); return; }
-    localSpeech=new SpeechSynthesisUtterance(clean);
-    localSpeech.lang="en-US";
-    localSpeech.onend=finish;
-    localSpeech.onerror=finish;
-    limit();
-    synth.speak(localSpeech);
-  }
+  const sentences=clean.match(/[^.!?]+(?:[.!?]+(?=\s|$)|[.!?]+|$)\s*/g)||[clean];
+  let first="";
+  while(sentences.length&&first.length<25)first+=sentences.shift();
+  const parts=[first.trim(),sentences.join("").trim()].filter(Boolean);
+  let index=0;
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),15000);
-  try {
+  const timeout=setTimeout(()=>controller.abort(),20000);
+  async function getAudio(part) {
     const response=await fetch(TTS_URL,{
       method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({text:clean,speaker:chosen}),
+      headers:authHeaders("application/json"),
+      body:JSON.stringify({text:part,speaker:chosen}),
       signal:controller.signal
     });
     const type=response.headers.get("Content-Type")||"";
@@ -724,20 +737,52 @@ async function speak(text,done) {
     }
     const blob=await response.blob();
     if(!blob.size)throw new Error("empty audio");
-    if(run!==speechRun)return;
-    if(playerUrl)URL.revokeObjectURL(playerUrl);
-    playerUrl=URL.createObjectURL(blob);
-    player.src=playerUrl;
-    player.onended=finish;
-    player.onerror=()=>backup("audio could not play");
-    limit();
-    await player.play();
-    if(run===speechRun&&!usingBackup)voiceNote.textContent="Voice: "+chosen;
-  } catch(error) {
-    backup(error.message);
-  } finally {
-    clearTimeout(timeout);
+    return blob;
   }
+  function backup(reason) {
+    if(finished||usingBackup||run!==speechRun)return;
+    usingBackup=true;
+    clearTimeout(timeout);
+    player.onended=null;
+    player.onerror=null;
+    player.pause();
+    voiceNote.textContent="iPhone voice ("+reason+")";
+    if(!synth) { finish(); return; }
+    localSpeech=new SpeechSynthesisUtterance(parts.slice(index).join(" "));
+    localSpeech.lang="en-US";
+    localSpeech.onend=finish;
+    localSpeech.onerror=finish;
+    limit();
+    synth.speak(localSpeech);
+  }
+  /* Ask for all parts at once, then play them in order */
+  const audio=parts.map(part=>{
+    const request=getAudio(part);
+    request.catch(()=>{});
+    return request;
+  });
+  async function playPart() {
+    try {
+      const blob=await audio[index];
+      if(finished||usingBackup||run!==speechRun)return;
+      if(playerUrl)URL.revokeObjectURL(playerUrl);
+      playerUrl=URL.createObjectURL(blob);
+      player.src=playerUrl;
+      player.onended=()=>{
+        index++;
+        if(index<parts.length) { limit(); playPart(); }
+        else { clearTimeout(timeout); finish(); }
+      };
+      player.onerror=()=>backup("audio could not play");
+      limit();
+      await player.play();
+      if(run===speechRun&&!usingBackup)voiceNote.textContent="Voice: "+chosen;
+    } catch(error) {
+      if(run===speechRun)backup(error.message);
+    }
+  }
+  limit();
+  playPart();
 }
 voiceSelect.addEventListener("click",unlockAudio);
 voiceSelect.addEventListener("change",()=>{
@@ -750,7 +795,7 @@ voiceSelect.addEventListener("change",()=>{
 /* MICROPHONE CONTROL: mic stays open, Whisper turns speech into text */
 const STT_URL=API_URL.replace(/\/chat$/,"/stt");
 const WAKE=/\b(?:wake up|hey|okay|ok)[,.!]?\s+(?:arthur|archer|author)\b[,.!?]*/i;
-const PAUSE_MS=1500;
+const PAUSE_MS=900;
 const MAX_MS=25000;
 const IDLE_MS=180000;
 let stream=null;
@@ -892,11 +937,12 @@ function sendRecording() {
     try {
       const response=await fetch(STT_URL,{
         method:"POST",
-        headers:{"Content-Type":blob.type},
+        headers:authHeaders(blob.type),
         body:blob,
         signal:controller.signal
       });
       const data=await response.json();
+      if(response.status===401)forgetPasscode();
       if(typeof data.text!=="string")throw new Error(data.error||"Worker not updated yet.");
       text=data.text.trim();
     } catch(error) {
@@ -946,7 +992,7 @@ async function askJarvis(message) {
     const response=await fetch(API_URL,{
       signal:controller.signal,
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      headers:authHeaders("application/json"),
       body:JSON.stringify({
         message:message,
         history:history.slice(-10),
@@ -956,6 +1002,12 @@ async function askJarvis(message) {
     const data=await response.json();
     clearTimeout(timeout);
     loading.remove();
+    if(response.status===401) {
+      forgetPasscode();
+      displayMessage("assistant","Wrong passcode. Tap the mic or Send to enter it again.");
+      finishTurn();
+      return;
+    }
     if(!response.ok) {
       throw new Error(data.error||"AI connection failed.");
     }
@@ -1021,6 +1073,7 @@ function heard(text) {
 /* MIC BUTTON */
 micButton.addEventListener("click",async()=>{
   unlockAudio();
+  if(!hasPasscode())return;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder) {
     displayMessage("assistant","Voice input is not supported here. Please type your message.");
     return;
