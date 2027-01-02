@@ -653,7 +653,7 @@ let localSpeech=null;
 try { voiceSelect.value=localStorage.getItem("arthur_voice")||"zeus"; } catch(error) {}
 if(!voiceSelect.value)voiceSelect.value="zeus";
 /* LOUDER VOICE: boost the sound, with a limiter so it does not crack */
-const LOUDNESS=2.5;
+const LOUDNESS=1.7;
 let boosted=false;
 function boostVoice() {
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
