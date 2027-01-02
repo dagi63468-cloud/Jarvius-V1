@@ -652,7 +652,31 @@ let speechTimer=null;
 let localSpeech=null;
 try { voiceSelect.value=localStorage.getItem("arthur_voice")||"zeus"; } catch(error) {}
 if(!voiceSelect.value)voiceSelect.value="zeus";
+/* LOUDER VOICE: boost the sound, with a limiter so it does not crack */
+const LOUDNESS=2.5;
+let boosted=false;
+function boostVoice() {
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  if(!audioContext)audioContext=new AudioCtx();
+  audioContext.resume().then(()=>{
+    /* connect only once sound is really running, so he is never muted */
+    if(boosted||audioContext.state!=="running")return;
+    boosted=true;
+    const gain=audioContext.createGain();
+    gain.gain.value=LOUDNESS;
+    const limiter=audioContext.createDynamicsCompressor();
+    limiter.threshold.value=-6;
+    limiter.knee.value=3;
+    limiter.ratio.value=12;
+    limiter.attack.value=.003;
+    limiter.release.value=.25;
+    audioContext.createMediaElementSource(player)
+      .connect(gain).connect(limiter).connect(audioContext.destination);
+  }).catch(()=>{});
+}
 function unlockAudio() {
+  boostVoice();
   if(!playerReady) {
     playerReady=true;
     player.src=SILENCE;
@@ -763,6 +787,7 @@ async function speak(text,done) {
   });
   async function playPart() {
     try {
+      if(boosted&&audioContext.state!=="running")audioContext.resume();
       const blob=await audio[index];
       if(finished||usingBackup||run!==speechRun)return;
       if(playerUrl)URL.revokeObjectURL(playerUrl);
